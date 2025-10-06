@@ -1,0 +1,198 @@
+//
+//  NotesListView.swift
+//  Note_Calender_App
+//
+//  Created by Soham Mahesh Naik on 06/10/25.
+//
+
+import SwiftUI
+import CoreData
+
+/// View displaying all notes with search and creation capabilities
+struct NotesListView: View {
+    @Environment(\.managedObjectContext) private var viewContext
+    @StateObject private var coreDataManager = CoreDataManager.shared
+    
+    @State private var searchText = ""
+    @State private var showingNoteCreation = false
+    @State private var notes: [Note] = []
+    
+    var filteredNotes: [Note] {
+        if searchText.isEmpty {
+            return notes
+        } else {
+            return coreDataManager.searchNotes(query: searchText)
+        }
+    }
+    
+    var body: some View {
+        NavigationView {
+            VStack {
+                // Search Bar
+                SearchBar(text: $searchText)
+                    .padding(.horizontal)
+                
+                // Notes List
+                if filteredNotes.isEmpty {
+                    emptyStateView
+                } else {
+                    List {
+                        ForEach(filteredNotes, id: \.id) { note in
+                            NavigationLink(destination: NoteDetailView(note: note)) {
+                                NoteRowView(note: note)
+                            }
+                        }
+                        .onDelete(perform: deleteNotes)
+                    }
+                }
+            }
+            .navigationTitle("Notes")
+            .toolbar {
+                #if os(iOS)
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: {
+                        showingNoteCreation = true
+                    }) {
+                        Image(systemName: "plus")
+                    }
+                }
+                #else
+                ToolbarItem(placement: .primaryAction) {
+                    Button(action: {
+                        showingNoteCreation = true
+                    }) {
+                        Image(systemName: "plus")
+                    }
+                }
+                #endif
+            }
+            .sheet(isPresented: $showingNoteCreation) {
+                NoteCreationView()
+            }
+        }
+        .onAppear {
+            loadNotes()
+        }
+        .refreshable {
+            loadNotes()
+        }
+    }
+    
+    private var emptyStateView: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "note.text")
+                .font(.system(size: 60))
+                .foregroundColor(.secondary)
+            
+            Text("No Notes Yet")
+                .font(.title2)
+                .fontWeight(.medium)
+            
+            Text("Create your first note to get started")
+                .font(.body)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+            
+            Button("Create Note") {
+                showingNoteCreation = true
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    
+    private func loadNotes() {
+        notes = coreDataManager.fetchAllNotes()
+    }
+    
+    private func deleteNotes(offsets: IndexSet) {
+        withAnimation {
+            offsets.forEach { index in
+                let note = filteredNotes[index]
+                coreDataManager.deleteObject(note)
+            }
+            loadNotes()
+        }
+    }
+}
+
+// MARK: - Note Row View
+
+struct NoteRowView: View {
+    let note: Note
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(note.title ?? "Untitled Note")
+                    .font(.headline)
+                    .lineLimit(1)
+                
+                Spacer()
+                
+                if note.isPinned {
+                    Image(systemName: "pin.fill")
+                        .foregroundColor(.orange)
+                        .font(.caption)
+                }
+            }
+            
+            Text(note.content ?? "")
+                .font(.body)
+                .foregroundColor(.secondary)
+                .lineLimit(2)
+            
+            HStack {
+                Text(note.modifiedDate ?? Date(), style: .relative)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                Spacer()
+                
+                if let tags = note.tags, !tags.isEmpty {
+                    Text(tags)
+                        .font(.caption)
+                        .foregroundColor(.blue)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Color.blue.opacity(0.1))
+                        .cornerRadius(4)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+// MARK: - Search Bar
+
+struct SearchBar: View {
+    @Binding var text: String
+    
+    var body: some View {
+        HStack {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(.secondary)
+            
+            TextField("Search notes...", text: $text)
+                .textFieldStyle(PlainTextFieldStyle())
+            
+            if !text.isEmpty {
+                Button("Clear") {
+                    text = ""
+                }
+                .font(.caption)
+                .foregroundColor(.blue)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.gray.opacity(0.1))
+        .cornerRadius(10)
+    }
+}
+
+#Preview {
+    NotesListView()
+        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+}
