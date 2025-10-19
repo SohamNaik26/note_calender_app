@@ -29,61 +29,86 @@ struct NoteCreationView: View {
     
     var body: some View {
         NavigationView {
-            Form {
-                Section("Note Details") {
-                    TextField("Note Title (Optional)", text: $title)
+            ZStack {
+                // Modern gradient background
+                LinearGradient(
+                    gradient: Gradient(colors: [Color(hex: "#1a1a1a"), Color(hex: "#252525")]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+                
+                VStack(spacing: 0) {
+                    // Custom Header with Buttons
+                    HStack {
+                        Button("Cancel") { dismiss() }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(Color.white.opacity(0.1))
+                            .cornerRadius(8)
+                        
+                        Spacer()
+                        
+                        Text(noteToEdit == nil ? "New Note" : "Edit Note")
+                            .font(.headline)
+                            .foregroundColor(.white)
+                        
+                        Spacer()
+                        
+                        Button("Save") { saveNote() }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.gray : Color(hex: "#F59E0B"))
+                            .cornerRadius(8)
+                            .disabled(content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .background(Color.white.opacity(0.05))
                     
-                    Toggle("Pin Note", isOn: $isPinned)
-                    
-                    Toggle("Associate with Date", isOn: $hasAssociatedDate)
-                    
-                    if hasAssociatedDate {
-                        DatePicker("Date", selection: $associatedDate)
+                    ScrollView {
+                        VStack(spacing: 32) {
+                        // Note Details Section
+                        ModernFormSection(title: "Note Details", icon: "note.text", gradientColors: [Color(hex: "#F59E0B"), Color(hex: "#FB923C")]) {
+                            VStack(spacing: 20) {
+                                ModernTextField(title: "Note Title (Optional)", text: $title, placeholder: "Enter note title...")
+                                
+                                ModernToggle(title: "Pin Note", isOn: $isPinned, icon: "pin.fill")
+                                
+                                ModernToggle(title: "Associate with Date", isOn: $hasAssociatedDate, icon: "calendar")
+                                
+                                if hasAssociatedDate {
+                                    ModernDatePicker(title: "Date", selection: $associatedDate, icon: "calendar.badge.clock")
+                                }
+                            }
+                        }
+                        
+                        // Content Section
+                        ModernFormSection(title: "Content", icon: "doc.text", gradientColors: [Color(hex: "#F59E0B"), Color(hex: "#FB923C")]) {
+                            VStack(spacing: 16) {
+                                ModernTextEditor(title: "Write your note...", text: $content, placeholder: "Start writing your thoughts, ideas, or any important information...")
+                            }
+                        }
+                        
+                        // Tags Section
+                        ModernFormSection(title: "Tags", icon: "tag.fill", gradientColors: [Color(hex: "#F59E0B"), Color(hex: "#FB923C")]) {
+                            VStack(spacing: 16) {
+                                ModernTextField(title: "Tags (comma-separated)", text: $tags, placeholder: "e.g., work, personal, ideas, meeting...")
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 32)
                     }
                 }
-                
-                Section("Content") {
-                    TextField("Write your note...", text: $content, axis: .vertical)
-                        .lineLimit(5...15)
-                }
-                
-                Section("Tags") {
-                    TextField("Tags (comma-separated)", text: $tags)
-                }
             }
+        }
             .navigationTitle(noteToEdit == nil ? "New Note" : "Edit Note")
+            .navigationBarBackButtonHidden(true)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                #if os(iOS)
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                }
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Save") {
-                        saveNote()
-                    }
-                    .disabled(content.isEmpty)
-                }
-                #else
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                }
-                
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        saveNote()
-                    }
-                    .disabled(content.isEmpty)
-                }
-                #endif
-            }
         }
         #if os(iOS)
         .presentationDetents([.large, .medium])

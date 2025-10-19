@@ -52,110 +52,138 @@ struct EventsListView: View {
     
     var body: some View {
         NavigationView {
-            VStack {
-                // Search Bar
-                EventSearchBar(text: $searchText)
-                    .padding(.horizontal)
+            ZStack {
+                // Modern gradient background
+                LinearGradient(
+                    gradient: Gradient(colors: [Color(hex: "#1a1a1a"), Color(hex: "#252525")]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
                 
-                // Events List
-                if isLoading {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if filteredEvents.isEmpty {
-                    emptyStateView
-                } else {
-                    List {
-                        // Today Section
-                        if !todayEvents.isEmpty {
-                            Section("Today") {
-                                ForEach(todayEvents, id: \.id) { event in
-                                    EventListRowView(event: event)
-                                        .onTapGesture {
-                                            eventToEdit = event
-                                            showingEventEdit = true
+                VStack(spacing: 0) {
+                    // Search Bar
+                    EventSearchBar(text: $searchText)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                    
+                    // Events List
+                    if isLoading {
+                        ProgressView()
+                            .controlSize(.large)
+                            .tint(.modernBlue)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if filteredEvents.isEmpty {
+                        emptyStateView
+                    } else {
+                        ScrollView {
+                            VStack(spacing: 16) {
+                                // Today Section
+                                if !todayEvents.isEmpty {
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        Text("Today")
+                                            .font(.title3)
+                                            .fontWeight(.bold)
+                                            .foregroundColor(.white)
+                                            .padding(.horizontal, 16)
+                                        
+                                        ForEach(todayEvents, id: \.id) { event in
+                                            EventListRowView(event: event)
+                                                .onTapGesture {
+                                                    eventToEdit = event
+                                                    showingEventEdit = true
+                                                }
+                                                .contextMenu {
+                                                    Button {
+                                                        eventToEdit = event
+                                                        showingEventEdit = true
+                                                    } label: {
+                                                        Label("Edit", systemImage: "pencil")
+                                                    }
+                                                    
+                                                    Button(role: .destructive) {
+                                                        deleteEvent(event)
+                                                    } label: {
+                                                        Label("Delete", systemImage: "trash")
+                                                    }
+                                                }
+                                                .padding(.horizontal, 16)
                                         }
-                                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                            Button(role: .destructive) {
-                                                deleteEvent(event)
-                                            } label: {
-                                                Label("Delete", systemImage: "trash")
-                                            }
-                                            
-                                            Button {
-                                                eventToEdit = event
-                                                showingEventEdit = true
-                                            } label: {
-                                                Label("Edit", systemImage: "pencil")
-                                            }
-                                            .tint(.blue)
-                                        }
+                                    }
                                 }
-                                .onDelete { indexSet in
-                                    deleteEvents(indexSet, from: todayEvents)
+                                
+                                // Upcoming Section
+                                if !upcomingEvents.isEmpty {
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        Text("Upcoming")
+                                            .font(.title3)
+                                            .fontWeight(.bold)
+                                            .foregroundColor(.white)
+                                            .padding(.horizontal, 16)
+                                            .padding(.top, 8)
+                                        
+                                        ForEach(upcomingEvents, id: \.id) { event in
+                                            EventListRowView(event: event)
+                                                .onTapGesture {
+                                                    eventToEdit = event
+                                                    showingEventEdit = true
+                                                }
+                                                .contextMenu {
+                                                    Button {
+                                                        eventToEdit = event
+                                                        showingEventEdit = true
+                                                    } label: {
+                                                        Label("Edit", systemImage: "pencil")
+                                                    }
+                                                    
+                                                    Button(role: .destructive) {
+                                                        deleteEvent(event)
+                                                    } label: {
+                                                        Label("Delete", systemImage: "trash")
+                                                    }
+                                                }
+                                                .padding(.horizontal, 16)
+                                        }
+                                    }
+                                }
+                                
+                                // Past Section
+                                if !pastEvents.isEmpty {
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        Text("Past")
+                                            .font(.title3)
+                                            .fontWeight(.bold)
+                                            .foregroundColor(.white.opacity(0.7))
+                                            .padding(.horizontal, 16)
+                                            .padding(.top, 8)
+                                        
+                                        ForEach(pastEvents, id: \.id) { event in
+                                            EventListRowView(event: event)
+                                                .opacity(0.7)
+                                                .onTapGesture {
+                                                    eventToEdit = event
+                                                    showingEventEdit = true
+                                                }
+                                                .contextMenu {
+                                                    Button {
+                                                        eventToEdit = event
+                                                        showingEventEdit = true
+                                                    } label: {
+                                                        Label("Edit", systemImage: "pencil")
+                                                    }
+                                                    
+                                                    Button(role: .destructive) {
+                                                        deleteEvent(event)
+                                                    } label: {
+                                                        Label("Delete", systemImage: "trash")
+                                                    }
+                                                }
+                                                .padding(.horizontal, 16)
+                                        }
+                                    }
                                 }
                             }
-                        }
-                        
-                        // Upcoming Section
-                        if !upcomingEvents.isEmpty {
-                            Section("Upcoming") {
-                                ForEach(upcomingEvents, id: \.id) { event in
-                                    EventListRowView(event: event)
-                                        .onTapGesture {
-                                            eventToEdit = event
-                                            showingEventEdit = true
-                                        }
-                                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                            Button(role: .destructive) {
-                                                deleteEvent(event)
-                                            } label: {
-                                                Label("Delete", systemImage: "trash")
-                                            }
-                                            
-                                            Button {
-                                                eventToEdit = event
-                                                showingEventEdit = true
-                                            } label: {
-                                                Label("Edit", systemImage: "pencil")
-                                            }
-                                            .tint(.blue)
-                                        }
-                                }
-                                .onDelete { indexSet in
-                                    deleteEvents(indexSet, from: upcomingEvents)
-                                }
-                            }
-                        }
-                        
-                        // Past Section
-                        if !pastEvents.isEmpty {
-                            Section("Past") {
-                                ForEach(pastEvents, id: \.id) { event in
-                                    EventListRowView(event: event)
-                                        .onTapGesture {
-                                            eventToEdit = event
-                                            showingEventEdit = true
-                                        }
-                                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                            Button(role: .destructive) {
-                                                deleteEvent(event)
-                                            } label: {
-                                                Label("Delete", systemImage: "trash")
-                                            }
-                                            
-                                            Button {
-                                                eventToEdit = event
-                                                showingEventEdit = true
-                                            } label: {
-                                                Label("Edit", systemImage: "pencil")
-                                            }
-                                            .tint(.blue)
-                                        }
-                                }
-                                .onDelete { indexSet in
-                                    deleteEvents(indexSet, from: pastEvents)
-                                }
-                            }
+                            .padding(.vertical, 16)
                         }
                     }
                 }
@@ -165,24 +193,36 @@ struct EventsListView: View {
                 #if os(iOS)
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
-                        showingEventCreation = true
-                    }) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "plus")
-                            Text("Add Event")
+                        withAnimation(DesignConstants.springAnimation) {
+                            showingEventCreation = true
                         }
+                    }) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.title3)
+                            Text("Event")
+                                .fontWeight(.medium)
+                        }
+                        .foregroundColor(.modernPurple)
                     }
+                    .buttonStyle(ScaleButtonStyle())
                 }
                 #else
                 ToolbarItem(placement: .primaryAction) {
                     Button(action: {
-                        showingEventCreation = true
-                    }) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "plus")
-                            Text("Add Event")
+                        withAnimation(DesignConstants.springAnimation) {
+                            showingEventCreation = true
                         }
+                    }) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.title3)
+                            Text("Event")
+                                .fontWeight(.medium)
+                        }
+                        .foregroundColor(.modernPurple)
                     }
+                    .buttonStyle(ScaleButtonStyle())
                 }
                 #endif
             }
@@ -215,38 +255,55 @@ struct EventsListView: View {
     }
     
     private var emptyStateView: some View {
-        VStack(spacing: 24) {
-            Image(systemName: "calendar.circle")
+        VStack(spacing: 32) {
+            Image(systemName: "calendar.circle.fill")
                 .font(.system(size: 80))
-                .foregroundColor(.blue)
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [.modernPurple, .modernPurple.opacity(0.6)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
             
-            VStack(spacing: 8) {
+            VStack(spacing: 12) {
                 Text("No Events Yet")
                     .font(.title2)
-                    .fontWeight(.semibold)
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
                 
                 Text("Create your first event to get started with organizing your schedule")
                     .font(.body)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.white.opacity(0.7))
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal)
+                    .padding(.horizontal, 32)
             }
             
-            Button(action: {
-                showingEventCreation = true
-            }) {
-                HStack {
+            Button {
+                withAnimation(DesignConstants.springAnimation) {
+                    showingEventCreation = true
+                }
+            } label: {
+                HStack(spacing: 8) {
                     Image(systemName: "plus.circle.fill")
-                    Text("Add Event")
-                        .fontWeight(.medium)
+                        .font(.title3)
+                    Text("Add Your First Event")
+                        .fontWeight(.semibold)
                 }
                 .foregroundColor(.white)
                 .padding(.horizontal, 24)
-                .padding(.vertical, 12)
-                .background(Color.blue)
-                .cornerRadius(10)
+                .padding(.vertical, 14)
+                .background(
+                    LinearGradient(
+                        colors: [.modernPurple, .modernPurple.opacity(0.8)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .cornerRadius(14)
+                .shadow(color: .modernPurple.opacity(0.3), radius: 12, x: 0, y: 4)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ScaleButtonStyle())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 40)
@@ -280,6 +337,7 @@ struct EventsListView: View {
 
 struct EventListRowView: View {
     let event: CalendarEvent
+    @State private var isHovered = false
     
     private var timeRange: String {
         guard let startDate = event.startDate,
@@ -305,72 +363,136 @@ struct EventListRowView: View {
         return startComponents == endComponents
     }
     
+    private var eventColor: Color {
+        Color(hex: event.colorCode ?? "#8B5CF6")
+    }
+    
     var body: some View {
-        HStack(spacing: 12) {
-            // Color indicator
-            RoundedRectangle(cornerRadius: 4)
-                .fill(Color.blue)
-                .frame(width: 4, height: 40)
+        HStack(spacing: 0) {
+            // Color indicator with gradient
+            LinearGradient(
+                colors: [eventColor, eventColor.opacity(0.7)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(width: 4)
+            .cornerRadius(2)
             
-            VStack(alignment: .leading, spacing: 4) {
-                // Event Title
-                Text(event.title ?? "Untitled Event")
-                    .font(.headline)
-                    .lineLimit(1)
+            HStack(spacing: 12) {
+                // Icon
+                Image(systemName: "calendar")
+                    .font(.title3)
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [eventColor, eventColor.opacity(0.7)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 36, height: 36)
+                    .background(eventColor.opacity(0.15))
+                    .cornerRadius(8)
                 
-                // Time and Location
-                HStack {
-                    if isAllDay {
-                        Text("All Day")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    } else {
-                        Text(timeRange)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
+                VStack(alignment: .leading, spacing: 6) {
+                    // Event Title
+                    Text(event.title ?? "Untitled Event")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .lineLimit(1)
                     
-                    if let location = event.location, !location.isEmpty {
-                        Text("•")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                    // Time and Location
+                    HStack(spacing: 6) {
+                        Image(systemName: "clock")
+                            .font(.caption2)
+                            .foregroundColor(.white.opacity(0.6))
                         
-                        Text(location)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
+                        if isAllDay {
+                            Text("All Day")
+                                .font(.caption)
+                                .foregroundColor(.white.opacity(0.7))
+                        } else {
+                            Text(timeRange)
+                                .font(.caption)
+                                .foregroundColor(.white.opacity(0.7))
+                        }
+                        
+                        if let location = event.location, !location.isEmpty {
+                            Image(systemName: "location.fill")
+                                .font(.caption2)
+                                .foregroundColor(.white.opacity(0.6))
+                            
+                            Text(location)
+                                .font(.caption)
+                                .foregroundColor(.white.opacity(0.7))
+                                .lineLimit(1)
+                        }
+                    }
+                    
+                    // Category and Recurrence badges
+                    HStack(spacing: 8) {
+                        if let category = event.category {
+                            HStack(spacing: 4) {
+                                Circle()
+                                    .fill(eventColor)
+                                    .frame(width: 6, height: 6)
+                                Text(category)
+                                    .font(.caption2)
+                                    .foregroundColor(eventColor)
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(eventColor.opacity(0.15))
+                            .cornerRadius(8)
+                        }
+                        
+                        if event.isRecurring {
+                            HStack(spacing: 4) {
+                                Image(systemName: "repeat")
+                                    .font(.caption2)
+                                Text("Recurring")
+                                    .font(.caption2)
+                            }
+                            .foregroundColor(.modernGreen)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.modernGreen.opacity(0.15))
+                            .cornerRadius(8)
+                        }
+                        
+                        Spacer()
                     }
                 }
                 
-                // Category and Recurrence
-                HStack {
-                    if let category = event.category {
-                        Text(category)
-                            .font(.caption)
-                            .foregroundColor(.blue)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.blue.opacity(0.1))
-                            .cornerRadius(4)
-                    }
-                    
-                    if event.isRecurring {
-                        Text("Recurring")
-                            .font(.caption)
-                            .foregroundColor(.green)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.green.opacity(0.1))
-                            .cornerRadius(4)
-                    }
-                    
-                    Spacer()
-                }
+                Spacer()
+                
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.3))
             }
-            
-            Spacer()
+            .padding(.leading, 12)
+            .padding(.trailing, 16)
+            .padding(.vertical, 12)
         }
-        .padding(.vertical, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(isHovered ? 0.1 : 0.05), Color.white.opacity(isHovered ? 0.08 : 0.03)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.white.opacity(isHovered ? 0.2 : 0.1), lineWidth: 1)
+                )
+        )
+        .shadow(color: .black.opacity(0.15), radius: isHovered ? 12 : 6, x: 0, y: isHovered ? 4 : 2)
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(DesignConstants.springAnimation, value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
     }
 }
 
@@ -378,27 +500,53 @@ struct EventListRowView: View {
 
 struct EventSearchBar: View {
     @Binding var text: String
+    @State private var isFocused = false
     
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
-                .foregroundColor(.secondary)
+                .font(.body)
+                .foregroundColor(isFocused ? .modernPurple : .white.opacity(0.5))
             
             TextField("Search events...", text: $text)
                 .textFieldStyle(PlainTextFieldStyle())
+                .foregroundColor(.white)
+                .font(.body)
+                .onTapGesture {
+                    isFocused = true
+                }
             
             if !text.isEmpty {
-                Button("Clear") {
-                    text = ""
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        text = ""
+                    }
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.body)
+                        .foregroundColor(.white.opacity(0.5))
                 }
-                .font(.caption)
-                .foregroundColor(.blue)
+                .buttonStyle(ScaleButtonStyle())
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.gray.opacity(0.1))
-        .cornerRadius(10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.1), Color.white.opacity(0.05)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(isFocused ? Color.modernPurple.opacity(0.5) : Color.white.opacity(0.15), lineWidth: isFocused ? 2 : 1)
+                )
+        )
+        .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
+        .animation(DesignConstants.easeInOutAnimation, value: isFocused)
     }
 }
 

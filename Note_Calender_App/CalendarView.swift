@@ -45,22 +45,36 @@ struct CalendarView: View {
 
     // MARK: - Shared Content
     private var content: some View {
-        VStack(spacing: 0) {
-            // Month/Year Header with Navigation
-            monthHeaderView
+        ZStack {
+            // Modern gradient background
+            LinearGradient(
+                gradient: Gradient(colors: [Color(hex: "#1a1a1a"), Color(hex: "#252525")]),
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
             
-            // Weekday Headers
-            weekdayHeaderView
-            
-            // Calendar Grid
-            if isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: 300)
-            } else {
-                calendarGridView
+            VStack(spacing: 16) {
+                // Month/Year Header with Navigation
+                monthHeaderView
+                
+                // Weekday Headers
+                weekdayHeaderView
+                
+                // Calendar Grid
+                if isLoading {
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(.modernBlue)
+                        .frame(maxWidth: .infinity, maxHeight: 300)
+                } else {
+                    calendarGridView
+                        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+                }
+                
+                Spacer()
             }
-            
-            Spacer()
+            .padding(.top, 8)
         }
         #if os(iOS)
         .navigationTitle("Calendar")
@@ -69,11 +83,29 @@ struct CalendarView: View {
         .toolbar {
             #if os(iOS)
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button(action: { showingEventCreation = true }) { Image(systemName: "plus") }
+                Button(action: { 
+                    withAnimation(DesignConstants.springAnimation) {
+                        showingEventCreation = true
+                    }
+                }) { 
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                        .foregroundColor(.modernBlue)
+                }
+                .buttonStyle(ScaleButtonStyle())
             }
             #else
             ToolbarItem(placement: .primaryAction) {
-                Button(action: { showingEventCreation = true }) { Image(systemName: "plus") }
+                Button(action: { 
+                    withAnimation(DesignConstants.springAnimation) {
+                        showingEventCreation = true
+                    }
+                }) { 
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                        .foregroundColor(.modernBlue)
+                }
+                .buttonStyle(ScaleButtonStyle())
             }
             #endif
         }
@@ -87,16 +119,22 @@ struct CalendarView: View {
             if let selectedDate = selectedDate { DayView(date: selectedDate) }
         }
         .confirmationDialog("Select Action", isPresented: $showingDateActionSheet, presenting: selectedDate) { date in
-            Button("Add Event") {
+            Button {
                 showingEventCreation = true
+            } label: {
+                Label("Add Event", systemImage: "calendar.badge.plus")
             }
             
-            Button("Add Task") {
+            Button {
                 showingTaskCreation = true
+            } label: {
+                Label("Add Task", systemImage: "checkmark.circle")
             }
             
-            Button("Select") {
+            Button {
                 showingDayView = true
+            } label: {
+                Label("View Day", systemImage: "eye")
             }
             
             Button("Done", role: .cancel) { }
@@ -109,68 +147,100 @@ struct CalendarView: View {
     // MARK: - Month Header View
     
     private var monthHeaderView: some View {
-        HStack {
+        HStack(spacing: 20) {
             Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
+                withAnimation(DesignConstants.springAnimation) {
                     currentDate = calendarHelper.previousMonth(for: currentDate)
                 }
             }) {
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.left.circle.fill")
                     .font(.title2)
-                    .foregroundColor(.blue)
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [.modernBlue, .modernBlue.opacity(0.7)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
             }
+            .buttonStyle(ScaleButtonStyle())
+            .hoverScale()
             
             Spacer()
             
             Text(calendarHelper.monthYearString(for: currentDate))
                 .font(.title2)
-                .fontWeight(.semibold)
+                .fontWeight(.bold)
+                .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
             
             Spacer()
             
             Button(action: {
-                withAnimation(.easeInOut(duration: 0.3)) {
+                withAnimation(DesignConstants.springAnimation) {
                     currentDate = calendarHelper.nextMonth(for: currentDate)
                 }
             }) {
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.right.circle.fill")
                     .font(.title2)
-                    .foregroundColor(.blue)
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [.modernBlue, .modernBlue.opacity(0.7)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
             }
+            .buttonStyle(ScaleButtonStyle())
+            .hoverScale()
         }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(.thinMaterial)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.08), Color.white.opacity(0.05)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.white.opacity(0.15), lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 2)
+        )
+        .padding(.horizontal, 16)
     }
     
     // MARK: - Weekday Header View
     
     private var weekdayHeaderView: some View {
-        HStack {
+        HStack(spacing: 8) {
             ForEach(weekdayHeaders, id: \.self) { weekday in
                 Text(weekday)
                     .font(.caption)
-                    .fontWeight(.medium)
-                    .foregroundColor(.secondary)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.white.opacity(0.6))
                     .frame(maxWidth: .infinity, alignment: .center)
             }
         }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(.thinMaterial)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
     
     // MARK: - Calendar Grid View
     
     private var calendarGridView: some View {
-        LazyVGrid(columns: columns, spacing: 8) {
+        LazyVGrid(columns: columns, spacing: 10) {
             ForEach(0..<42, id: \.self) { index in
                 calendarDayView(for: index)
             }
         }
-        .padding(.horizontal)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
     }
     
     // MARK: - Calendar Day View
@@ -266,67 +336,123 @@ struct CalendarDayCell: View {
     let isCurrentMonth: Bool
     let onTap: () -> Void
     
+    @State private var isHovered = false
+    @State private var isPressed = false
+    
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 4) {
             // Day Number
             Text("\(day)")
                 .font(.system(size: 16, weight: isToday ? .bold : .medium))
                 .foregroundColor(textColor)
             
             // Event and Todo Indicators
-            HStack(spacing: 2) {
+            HStack(spacing: 3) {
                 // Event indicators (circles)
                 ForEach(Array(events.prefix(3).enumerated()), id: \.offset) { index, event in
                     Circle()
-                        .fill(Color(hex: event.colorCode ?? "#007AFF"))
+                        .fill(Color(hex: event.colorCode ?? "#4A9EFF"))
                         .frame(width: 6, height: 6)
                 }
                 
                 // Todo indicators (squares)
                 ForEach(Array(todos.prefix(3 - events.count).enumerated()), id: \.offset) { index, todo in
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(todo.isCompleted ? .gray : .orange)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(todo.isCompleted ? Color.gray.opacity(0.5) : .modernOrange)
                         .frame(width: 6, height: 6)
                 }
                 
                 // More indicator if there are more than 3 items
                 if (events.count + todos.count) > 3 {
-                    Text("+")
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundColor(.secondary)
+                    Text("+\(events.count + todos.count - 3)")
+                        .font(.system(size: 7, weight: .bold))
+                        .foregroundColor(.white.opacity(0.5))
                 }
             }
+            .padding(.bottom, 2)
         }
-        .frame(height: 68)
+        .frame(height: 72)
         .frame(maxWidth: .infinity)
         .background(backgroundView)
-        .cornerRadius(8)
+        .cornerRadius(12)
+        .scaleEffect(isPressed ? 0.92 : (isHovered ? 1.05 : 1.0))
+        .animation(DesignConstants.springAnimation, value: isHovered)
+        .animation(.easeInOut(duration: 0.15), value: isPressed)
+        .onHover { hovering in
+            isHovered = hovering
+        }
         .onTapGesture {
-            onTap()
+            isPressed = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                isPressed = false
+                onTap()
+            }
         }
     }
     
     private var backgroundView: some View {
         Group {
             if isSelected {
-                Color.blue.opacity(0.3)
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(
+                        LinearGradient(
+                            colors: [.modernBlue.opacity(0.3), .modernBlue.opacity(0.2)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.modernBlue.opacity(0.5), lineWidth: 1.5)
+                    )
+                    .shadow(color: Color.modernBlue.opacity(0.3), radius: 8, x: 0, y: 0)
             } else if isToday {
-                Color.blue.opacity(0.1)
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.12), Color.white.opacity(0.08)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.modernBlue.opacity(0.6), lineWidth: 2)
+                    )
+                    .glowEffect(color: Color.modernBlue, radius: 12)
+            } else if isHovered {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.1), Color.white.opacity(0.05)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                    )
             } else {
-                Color.clear
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.white.opacity(0.03))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                    )
             }
         }
     }
     
     private var textColor: Color {
         if !isCurrentMonth {
-            return .secondary
+            return .white.opacity(0.3)
         } else if isToday {
-            return .blue
+            return .modernBlue
         } else if isSelected {
-            return .blue
+            return .modernBlue
         } else {
-            return .primary
+            return .white.opacity(0.9)
         }
     }
 }

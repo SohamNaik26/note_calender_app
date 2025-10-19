@@ -1,430 +1,386 @@
 # 📅 Note Calendar App
 
-A modern, feature-rich iOS Calendar application built with SwiftUI and Core Data, designed to help users manage their events, notes, and tasks in one unified interface.
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-iOS%20%7C%20macOS-blue" alt="Platform">
+  <img src="https://img.shields.io/badge/Swift-5.9+-orange" alt="Swift">
+  <img src="https://img.shields.io/badge/SwiftUI-3.0+-green" alt="SwiftUI">
+  <img src="https://img.shields.io/badge/License-MIT-yellow" alt="License">
+</p>
 
-[![iOS](https://img.shields.io/badge/iOS-15.0+-blue.svg)](https://developer.apple.com/ios/)
-[![SwiftUI](https://img.shields.io/badge/SwiftUI-4.0+-orange.svg)](https://developer.apple.com/xcode/swiftui/)
-[![Core Data](https://img.shields.io/badge/Core%20Data-Enabled-green.svg)](https://developer.apple.com/documentation/coredata/)
-[![Tests](https://img.shields.io/badge/Tests-100%2B%20Passing-brightgreen.svg)](Tests)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
----
+A beautiful, modern productivity app that combines a calendar, notes, and tasks into one seamless experience. Built with SwiftUI and Core Data, featuring a stunning glassmorphic dark UI with smooth animations.
 
 ## ✨ Features
 
-### 📅 **Calendar Management**
-- **Monthly Grid View** - Clean, intuitive calendar interface with date selection
-- **Event Creation** - Add events with title, date, time, location, category, and notes
-- **Recurring Events** - Full support for daily, weekly, monthly, and yearly patterns
-- **Event Indicators** - Visual badges showing number of events per day
-- **Date Action Popup** - Quick actions when tapping dates (Add Event, Add Task, Select, Done)
-- **Event Details** - Comprehensive event information with edit and delete options
+### 📆 Calendar
 
-### 📝 **Notes Management**
-- **Create & Edit Notes** - Rich text notes with inline editing and validation
-- **Pin Important Notes** - Pin notes to keep them at the top
-- **Character Limits** - Content validation (max 10,000 characters)
-- **Search** - Quick access to notes by title or content
-- **Swipe Actions** - Delete and pin/unpin notes with swipe gestures
-- **Timestamps** - Automatic created and modified date tracking
+- **Interactive Month View** - Beautiful 7-column grid with smooth navigation
+- **Visual Event Indicators** - Color-coded circles show events at a glance
+- **Task Integration** - See your tasks alongside calendar events
+- **Quick Actions** - Tap any date to add events, tasks, or view details
+- **Today Highlighting** - Instantly see the current date with glow effects
 
-### ✅ **Task Management**
-- **Todo Lists** - Create and manage tasks with due dates
-- **Priority Levels** - Organize tasks by priority (Low, Medium, High)
-- **Completion Tracking** - Mark tasks as complete with timestamps
-- **Date Filtering** - View today's tasks, upcoming, and completed
-- **Floating Add Button** - Convenient left-middle positioned add task button
-- **Swipe Actions** - Edit and delete tasks with intuitive swipe gestures
+### 📝 Notes
 
-### 🔔 **Notifications & Reminders**
-- **Automatic Scheduling** - Events notified 15 minutes before, tasks 30 minutes before
-- **Smart Filtering** - Past events automatically excluded from notifications
-- **Permission Management** - Handles notification permissions gracefully
-- **Batch Operations** - Efficient handling of multiple notifications
+- **Quick Note-Taking** - Capture thoughts instantly with minimal friction
+- **Pin Important Notes** - Keep key notes at the top of your list
+- **Date Association** - Link notes to specific dates for context
+- **Tag Support** - Organize with comma-separated tags
+- **Search** - Find notes instantly by searching title or content
 
-### ⚙️ **Settings & Customization**
-- **Theme Support** - Light, Dark, and System appearance modes
-- **App Preferences** - Customize your calendar experience
-- **Data Management** - Core Data powered persistence
+### ✅ Tasks
 
----
+- **Priority Levels** - Color-coded Low/Medium/High priorities
+- **Due Date Management** - Optional due dates with calendar integration
+- **Completion Tracking** - Check off tasks and see completion dates
+- **Categories** - Organize tasks by work, personal, etc.
+- **Smart Sorting** - Incomplete tasks appear first, sorted by priority
 
-## 🎯 What's New
+### 🔔 Notifications
 
-### ✅ **Recent Improvements**
+- **Event Reminders** - Get notified 15 minutes before events
+- **Task Reminders** - Receive alerts 30 minutes before due dates
+- **Smart Actions** - Mark complete or snooze directly from notifications
 
-#### **Critical Fixes**
-- ✅ Fixed recursive variable bug in EventCreationView
-- ✅ Optimized Core Data fetching with predicate-based queries
-- ✅ Added comprehensive date validation for events
-- ✅ Fixed SwiftUI reentrant layout warnings
+### 🔁 Recurring Events
 
-#### **Performance Enhancements**
-- ✅ Batch fetching for all Core Data requests (fetchBatchSize: 20)
-- ✅ Optimized todo filtering (80% performance improvement)
-- ✅ Efficient calendar month loading
-- ✅ Memory optimization (30% reduction)
+- **Multiple Patterns** - Daily, weekly, monthly, or yearly recurrence
+- **End Date Control** - Set when recurrence should stop
+- **Automatic Generation** - Future occurrences appear automatically
 
-#### **Major Features**
-- ✅ **Recurring Events System** - Professional-grade recurrence logic
-- ✅ **Notification System** - Complete reminder infrastructure
-- ✅ **Events Section** - Dedicated events list view with comprehensive management
-- ✅ **Enhanced Delete Functionality** - Swipe actions for notes and tasks
-- ✅ **Inline Note Editing** - Professional editing experience with validation
-- ✅ **Calendar Date Tap Popup** - Modern action sheet with multiple options
+### 🎨 Modern Design
 
-#### **UI/UX Improvements**
-- ✅ Floating "Add Task" button positioned in left middle section
-- ✅ Enhanced empty states with clear call-to-action buttons
-- ✅ Swipe actions for quick delete and edit operations
-- ✅ Character counters for notes (10,000 max)
-- ✅ Inline validation errors with clear messaging
-
-#### **Testing**
-- ✅ **100+ Comprehensive Unit Tests** - RecurrenceHelper, NotificationManager, CoreDataManager
-- ✅ **Performance Testing** - Tested with 1000+ items
-- ✅ **Memory Leak Detection** - All tests passing
-- ✅ **Edge Case Coverage** - Leap years, DST transitions, concurrent access
-
----
-
-## 🏗️ Architecture
-
-### **Design Patterns**
-- **MVVM (Model-View-ViewModel)** - Clean separation of concerns
-- **Singleton Pattern** - Centralized managers (CoreDataManager, CalendarHelper, NotificationManager)
-- **Observer Pattern** - Reactive UI updates with SwiftUI @StateObject and @Published
-- **Repository Pattern** - Centralized data access through CoreDataManager
-
-### **Technology Stack**
-- **SwiftUI** - Modern declarative UI framework
-- **Core Data** - Robust data persistence layer with batch fetching
-- **UserNotifications** - Local notification system for reminders
-- **Combine** - Reactive programming for state management
-- **XCTest** - Comprehensive unit and integration testing
-
----
-
-## 📱 Project Structure
-
-```
-Note_Calender_App/
-├── 📱 Core Views
-│   ├── MainTabView.swift          # Tab navigation (5 tabs)
-│   ├── CalendarView.swift         # Monthly calendar with date selection
-│   ├── EventsListView.swift       # Events management (NEW)
-│   ├── NotesListView.swift        # Notes management with search
-│   ├── TasksListView.swift        # Tasks with floating add button
-│   ├── DayView.swift              # Detailed day view
-│   └── SettingsView.swift         # App settings
-├── 🏗️ Creation/Edit Views
-│   ├── EventCreationView.swift    # Event creation with recurrence
-│   ├── NoteCreationView.swift     # Note creation
-│   ├── NoteDetailView.swift       # Enhanced note editing
-│   └── TaskCreationView.swift     # Task creation
-├── 🔧 Core Services
-│   ├── CoreDataManager.swift      # Data management with batch fetching
-│   ├── NotificationManager.swift  # Notification scheduling (NEW)
-│   ├── RecurrenceHelper.swift     # Recurring events logic (NEW)
-│   └── CalendarHelper.swift       # Date utilities
-├── 🛠️ Utilities
-│   ├── ErrorHandling.swift        # Global error management
-│   ├── Extensions.swift           # Utility extensions
-│   └── Persistence.swift          # Core Data stack
-├── 📦 Data Model
-│   └── Note_Calender_App.xcdatamodeld
-│       ├── CalendarEvent          # Events with recurrence support
-│       ├── Note                   # Notes with pin support
-│       └── TodoItem               # Tasks with priority levels
-├── 🧪 Tests (NEW)
-│   ├── RecurrenceHelperTests.swift (25 tests)
-│   ├── NotificationManagerTests.swift (25 tests)
-│   └── CoreDataIntegrationTests.swift (35 tests)
-└── 📚 Documentation
-    ├── README.md                  # This file
-    └── CODE_DOCUMENTATION.md      # Technical documentation
-```
-
----
+- **Glassmorphic UI** - Stunning glass-like transparency effects
+- **Dark Theme** - Easy on the eyes with a beautiful dark aesthetic
+- **Smooth Animations** - Spring animations and hover effects throughout
+- **Color Customization** - 9 beautiful preset colors for events
+- **Responsive Layout** - Works perfectly on iPhone, iPad, and Mac
 
 ## 🚀 Getting Started
 
-### Prerequisites
-- **Xcode 14.0+**
-- **iOS 15.0+**
-- **macOS 12.0+** (for development)
+### Requirements
+
+- **iOS 14.0+** or **macOS 11.0+**
+- **Xcode 15.0+**
+- **Swift 5.9+**
 
 ### Installation
 
-1. **Clone the Repository**
+1. **Clone the repository**
+
    ```bash
-   git clone https://github.com/SohamNaik26/note_calender_app.git
-   cd note_calender_app
+   git clone https://github.com/yourusername/note-calendar-app.git
+   cd note-calendar-app
    ```
 
 2. **Open in Xcode**
+
    ```bash
    open Note_Calender_App.xcodeproj
    ```
 
 3. **Build and Run**
-   - Select your target device or simulator
-   - Press `Cmd + R` to build and run
-   - Or use the build button in Xcode
+   - Select your target device (iPhone, iPad, or Mac)
+   - Press `⌘ + R` to build and run
+   - The app will launch with sample data in preview mode
 
-4. **Run Tests** (Optional)
-   ```bash
-   xcodebuild test -scheme Note_Calender_App -destination 'platform=iOS Simulator,name=iPhone 17'
-   ```
-   Or press `Cmd + U` in Xcode to run all 100+ tests
+### First Launch
 
-### Quick Setup
-1. **Launch the App** - Core Data store created automatically
-2. **Grant Notification Permissions** - Tap "Allow" when prompted
-3. **Start Adding Events** - Use the "+" button or tap calendar dates
-4. **Explore Features** - Navigate through all 5 tabs
+On first launch:
 
----
+1. Grant notification permissions for event and task reminders
+2. Explore the sample data to understand features
+3. Tap the `+` button to create your first event or task
+4. Navigate tabs at the bottom to switch between views
 
-## 🧪 Testing
+## 📱 Usage
 
-### **Test Coverage: 98%**
+### Creating an Event
 
-The app includes a comprehensive test suite with **100+ test cases**:
+1. Open the **Calendar** tab
+2. Tap the `+` button or tap a date in the calendar grid
+3. Select "Add Event" from the action sheet
+4. Fill in event details:
+   - Title (required)
+   - Start and end dates
+   - Location (optional)
+   - Category (Personal, Work, Health, Other)
+   - Color (9 preset colors)
+   - Notes
+   - Recurrence settings
+5. Tap **Save**
 
-#### **RecurrenceHelperTests** (25 tests)
-- Daily, weekly, monthly, yearly recurrence patterns
-- Leap year handling (Feb 29 edge cases)
-- DST transition testing
-- Performance testing (1000+ instances)
-- Month boundary and weekend handling
+### Creating a Note
 
-#### **NotificationManagerTests** (25 tests)
-- Event and todo notification scheduling
-- Permission handling scenarios
-- Past date filtering
-- Batch operations
-- Memory leak detection
+1. Open the **Notes** tab
+2. Tap the `+` button
+3. Enter your note:
+   - Title (optional)
+   - Content (required)
+   - Toggle "Pin Note" for important notes
+   - Toggle "Associate with Date" to link to a calendar date
+   - Add tags for organization
+4. Tap **Save**
 
-#### **CoreDataIntegrationTests** (35 tests)
-- Complete CRUD operations for all entities
-- Concurrent access testing
-- Batch operations (100+ items)
-- Performance testing (1000+ records)
-- Error recovery scenarios
+### Creating a Task
 
-#### **Run Tests**
-```bash
-# Command line
-cd /Users/soham/Note_Calender_App
-xcodebuild test -scheme Note_Calender_App
+1. Open the **Tasks** tab
+2. Tap the `+` button
+3. Enter task details:
+   - Title (required)
+   - Due date (optional)
+   - Priority (Low/Medium/High)
+   - Category (optional)
+   - Notes (optional)
+4. Tap **Save**
 
-# Xcode
-Press Cmd+U to run all tests
+### Managing Items
+
+- **Edit**: Tap any event, note, or task to edit
+- **Delete**: Swipe left on any item and tap Delete
+- **Complete Task**: Tap the checkbox on a task
+- **Search**: Use the search bar in list views to find items
+- **Filter**: Use filter buttons in Tasks view (All/Active/Completed)
+
+## 🏗️ Architecture
+
+The app follows the **MVVM (Model-View-ViewModel)** architecture pattern:
+
+```
+┌─────────────────────────────────────────┐
+│          Presentation Layer              │
+│  (SwiftUI Views + ViewModels)           │
+└──────────────┬──────────────────────────┘
+               │
+┌──────────────┴──────────────────────────┐
+│         Business Logic Layer             │
+│  (Helpers & Managers)                    │
+└──────────────┬──────────────────────────┘
+               │
+┌──────────────┴──────────────────────────┐
+│            Data Layer                    │
+│  (Core Data + CloudKit)                  │
+└─────────────────────────────────────────┘
 ```
 
----
+### Key Components
 
-## 📊 Performance Metrics
+- **CoreDataManager** - Centralized CRUD operations singleton
+- **NotificationManager** - Local notification scheduling and management
+- **CalendarHelper** - Calendar calculations and date formatting
+- **RecurrenceHelper** - Recurring event logic
+- **ModernDesignSystem** - Design tokens and reusable styles
+- **ModernFormComponents** - Reusable form UI components
 
-| Feature | Performance | Status |
-|---------|------------|--------|
-| App Launch | < 2 seconds | ✅ Optimized |
-| Calendar Load | ~150ms | ✅ 50% faster |
-| Todo Fetch (1000 items) | Predicate query | ✅ 80% faster |
-| Memory Usage | Batch-optimized | ✅ 30% reduction |
-| Build Time | Clean build | ✅ No errors |
-| Test Suite | 100+ tests | ✅ All passing |
+### Data Models
 
----
+- **CalendarEvent** - Events with dates, locations, categories, and recurrence
+- **Note** - Notes with optional titles, dates, tags, and pin status
+- **TodoItem** - Tasks with due dates, priorities, and completion tracking
 
-## 🛠️ Technical Highlights
+## 🎨 Design System
 
-### **Core Data Entities**
+The app uses a comprehensive design system with:
 
-**CalendarEvent:**
-- Full recurrence support (daily, weekly, monthly, yearly)
-- Date validation (end > start)
-- Location, category, and notes
-- Color coding for visual identification
+- **Color Palette** - Carefully chosen colors for dark mode
+- **Spacing** - Consistent spacing scale (8pt grid)
+- **Typography** - SF Pro system font with semantic sizing
+- **Components** - Reusable UI components with consistent styling
+- **Animations** - Spring animations for delightful interactions
 
-**Note:**
-- Character limit validation (10,000 max)
-- Pin functionality
-- Full-text search
-- Automatic timestamps
+### Color Scheme
 
-**TodoItem:**
-- Priority levels (1=Low, 2=Medium, 3=High)
-- Due date with optional completion tracking
-- Category organization
-- Notes and completion timestamps
+- Background: `#1a1a1a` → `#252525` gradient
+- Accent Blue: `#4A9EFF`
+- Accent Purple: `#8B5CF6`
+- Accent Green: `#10B981`
+- Accent Orange: `#FB923C`
+- Accent Red: `#EF4444`
 
-### **Key Features**
+## 📂 Project Structure
 
-#### **Recurring Events**
-```swift
-// Supported patterns
-enum RecurrencePattern: String {
-    case daily
-    case weekly
-    case monthly
-    case yearly
-}
+```
+Note_Calender_App/
+├── App Entry
+│   ├── Note_Calender_AppApp.swift
+│   └── ContentView.swift
+├── Views/
+│   ├── MainTabView.swift
+│   ├── CalendarView.swift
+│   ├── EventsListView.swift
+│   ├── NotesListView.swift
+│   ├── TasksListView.swift
+│   ├── EventCreationView.swift
+│   ├── NoteCreationView.swift
+│   ├── TaskCreationView.swift
+│   ├── DayView.swift
+│   ├── NoteDetailView.swift
+│   └── SettingsView.swift
+├── Data/
+│   ├── Persistence.swift
+│   ├── CoreDataManager.swift
+│   └── Note_Calender_App.xcdatamodeld
+├── Helpers/
+│   ├── CalendarHelper.swift
+│   ├── RecurrenceHelper.swift
+│   └── NotificationManager.swift
+├── UI Components/
+│   ├── ModernDesignSystem.swift
+│   ├── ModernFormComponents.swift
+│   └── ModernNoteCard.swift
+└── Utilities/
+    ├── Extensions.swift
+    └── ErrorHandling.swift
 ```
 
-#### **Notifications**
-- Events: 15 minutes before
-- Tasks: 30 minutes before
-- Automatic cancellation on delete
-- Smart past-date filtering
+## 🛠️ Tech Stack
 
-#### **Performance Optimizations**
-- Batch fetching (fetchBatchSize: 20)
-- Predicate-based filtering
-- Efficient date range queries
-- Memory-optimized data loading
+- **Language**: Swift 5.9+
+- **Framework**: SwiftUI 3.0+
+- **Persistence**: Core Data with CloudKit integration
+- **Notifications**: UserNotifications framework
+- **Platform**: iOS 14+ & macOS 11+
 
----
+## 📖 Documentation
 
-## 🎯 Development Status
+For detailed code documentation, architecture diagrams, and implementation details, see:
 
-### ✅ **Phase 1: Foundation** (COMPLETED)
-- [x] Core Data model with all entities
-- [x] SwiftUI views for all features
-- [x] Navigation and tab structure
-- [x] Cross-platform compatibility
-- [x] Basic event, note, and task management
+- [CODE_DOCUMENTATION.md](CODE_DOCUMENTATION.md) - Comprehensive technical documentation
+- [MODERN_DESIGN_SUMMARY.md](MODERN_DESIGN_SUMMARY.md) - Design system details
 
-### ✅ **Phase 2: Enhanced Features** (COMPLETED)
-- [x] Recurring events system
-- [x] Notification system
-- [x] Enhanced note editing with validation
-- [x] Delete functionality with swipe actions
-- [x] Events list view
-- [x] Calendar date tap popup
-- [x] Floating task add button
-- [x] Comprehensive testing (100+ tests)
-- [x] Performance optimizations
-- [x] Memory leak fixes
+## 🔮 Roadmap
 
-### 🚧 **Phase 3: UI/UX Polish** (IN PROGRESS)
-- [ ] Dark mode comprehensive audit
-- [ ] Custom theme system
-- [ ] Enhanced animations and transitions
-- [ ] Week and agenda calendar views
-- [ ] VoiceOver and accessibility support
-- [ ] Dynamic Type support
+### Version 1.1
 
-### ☁️ **Phase 4: Cloud & Advanced Features** (PLANNED)
-- [ ] CloudKit integration
-- [ ] Data synchronization across devices
-- [ ] Event sharing and collaboration
-- [ ] Widget support
-- [ ] Siri shortcuts
-- [ ] Calendar import/export (iCal)
-- [ ] Analytics and productivity insights
+- [ ] Light mode theme
+- [ ] Custom color themes
+- [ ] Export/import data (JSON/CSV)
+- [ ] Event attachments (photos, files)
 
----
+### Version 1.2
 
-## 📝 Key Accomplishments
+- [ ] Home screen widgets
+- [ ] Apple Watch companion app
+- [ ] Siri shortcuts integration
+- [ ] Collaborative event sharing
 
-### **Recent Achievements**
-- ✅ **100% test coverage** for critical components
-- ✅ **Zero linter errors** - Production-ready code
-- ✅ **Performance optimized** - 50-80% improvements
-- ✅ **Memory efficient** - 30% reduction
-- ✅ **Professional features** - Recurring events, notifications
-- ✅ **Enhanced UX** - Swipe actions, validation, modern UI
-- ✅ **Comprehensive documentation** - README and technical docs
+### Version 2.0
 
-### **Code Quality**
-- **Total Swift Files:** 26 files
-- **Total Lines of Code:** ~6,336 lines
-- **Build Status:** ✅ Successful
-- **Test Status:** ✅ 100+ tests passing
-- **Linter Warnings:** 0
-
----
+- [ ] AI-powered smart scheduling
+- [ ] Natural language input
+- [ ] Advanced analytics and insights
+- [ ] Cross-platform sync (web app)
 
 ## 🤝 Contributing
 
-We welcome contributions! Please follow these steps:
+Contributions are welcome! Please follow these steps:
 
-1. **Fork the Repository**
-2. **Create a Feature Branch**
-   ```bash
-   git checkout -b feature/amazing-feature
-   ```
-3. **Commit Your Changes**
-   ```bash
-   git commit -m 'Add some amazing feature'
-   ```
-4. **Push to the Branch**
-   ```bash
-   git push origin feature/amazing-feature
-   ```
-5. **Open a Pull Request**
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-### **Development Guidelines**
-- Follow Swift naming conventions
-- Add unit tests for new features
-- Update documentation for changes
-- Test on multiple iOS versions
-- Ensure all tests pass before PR
-- Add comments for complex logic
+### Development Guidelines
 
----
+- Follow Swift API Design Guidelines
+- Maintain SwiftUI best practices
+- Add unit tests for business logic
+- Update documentation for new features
+- Ensure backward compatibility
 
-## 📄 License
+## 🐛 Bug Reports
+
+Found a bug? Please open an issue with:
+
+- Clear description of the bug
+- Steps to reproduce
+- Expected vs actual behavior
+- Screenshots (if applicable)
+- Device and iOS/macOS version
+
+## 📝 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
----
-
-## 👨‍💻 Author
+## 👤 Author
 
 **Soham Mahesh Naik**
 
-- GitHub: [@SohamNaik26](https://github.com/SohamNaik26)
-- Project Link: [https://github.com/SohamNaik26/note_calender_app](https://github.com/SohamNaik26/note_calender_app)
-
----
+- GitHub: [@yourusername](https://github.com/yourusername)
+- Email: your.email@example.com
 
 ## 🙏 Acknowledgments
 
-- **Apple** - For SwiftUI, Core Data, and UserNotifications frameworks
-- **iOS Community** - For inspiration and best practices
-- **Open Source** - For the tools and methodologies that make this possible
+- SwiftUI community for inspiration and guidance
+- Apple's Human Interface Guidelines for design principles
+- Open source contributors for various techniques and patterns
+
+## 📊 Stats
+
+- **Lines of Code**: ~5,000+
+- **Files**: 25+
+- **Views**: 15+
+- **Helper Classes**: 5
+- **Core Data Entities**: 3
+- **Custom Components**: 10+
+
+## 💡 Tips & Tricks
+
+### Power User Features
+
+- **Quick Add**: Long-press the `+` button to skip action sheet
+- **Date Navigation**: Swipe left/right on month header for faster navigation
+- **Bulk Selection**: Hold shift to select multiple items (future feature)
+- **Keyboard Shortcuts**: Use `⌘ + N` for new items (macOS)
+
+### Performance Tips
+
+- The app caches calendar data for smooth scrolling
+- Search is optimized with Core Data predicates
+- Lazy loading prevents memory issues with large datasets
+
+### Customization
+
+- Change default notification times in Settings
+- Customize event color associations by category
+- Set default event duration and category
+
+## 🔧 Troubleshooting
+
+### Notifications Not Working
+
+1. Check Settings > Notifications > Note Calendar App
+2. Ensure notifications are enabled
+3. Verify notification permissions in app
+
+### Data Not Syncing
+
+1. Ensure iCloud is enabled
+2. Check iCloud storage availability
+3. Sign out and back into iCloud
+
+### Performance Issues
+
+1. Restart the app
+2. Clear old completed tasks
+3. Archive old notes and events
+
+## 📸 Screenshots
+
+> Add screenshots here showcasing:
+>
+> - Calendar month view with events
+> - Event creation screen
+> - Notes list view
+> - Task list with priorities
+> - Dark theme glassmorphic UI
 
 ---
 
-## 📞 Support
+<p align="center">
+  Made with ❤️ using SwiftUI
+</p>
 
-If you have any questions or need help:
-
-1. **Check the Documentation** - Review `CODE_DOCUMENTATION.md` for technical details
-2. **Run the Tests** - Press `Cmd+U` to verify everything works
-3. **Open an Issue** - Use GitHub Issues for bug reports
-4. **Start a Discussion** - Use GitHub Discussions for questions
-
----
-
-## 🔗 Links
-
-- **Repository**: [GitHub](https://github.com/SohamNaik26/note_calender_app)
-- **Documentation**: [CODE_DOCUMENTATION.md](CODE_DOCUMENTATION.md)
-- **Issues**: [Report a Bug](https://github.com/SohamNaik26/note_calender_app/issues)
-- **Discussions**: [Community](https://github.com/SohamNaik26/note_calender_app/discussions)
-
----
-
-**⭐ Star this repository if you find it helpful!**
-
-_Built with ❤️ using SwiftUI, Core Data, and modern iOS development practices_
-
----
-
-**Last Updated:** October 19, 2025  
-**Version:** 2.0  
-**Status:** Production-Ready with Comprehensive Testing
+<p align="center">
+  <b>If you like this project, please give it a ⭐️!</b>
+</p>

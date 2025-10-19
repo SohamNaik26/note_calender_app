@@ -28,40 +28,56 @@ struct NotesListView: View {
     
     var body: some View {
         NavigationView {
-            VStack {
-                // Search Bar
-                SearchBar(text: $searchText)
-                    .padding(.horizontal)
+            ZStack {
+                // Modern gradient background
+                LinearGradient(
+                    gradient: Gradient(colors: [Color(hex: "#1a1a1a"), Color(hex: "#252525")]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
                 
-                // Notes List
-                if isLoading {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if filteredNotes.isEmpty {
-                    emptyStateView
-                } else {
-                    List {
-                        ForEach(filteredNotes, id: \.id) { note in
-                            NavigationLink(destination: NoteDetailView(note: note)) {
-                                NoteRowView(note: note)
-                            }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    deleteNote(note)
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
+                VStack(spacing: 0) {
+                    // Search Bar
+                    ModernSearchBar(text: $searchText, placeholder: "Search notes...")
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                    
+                    // Notes List
+                    if isLoading {
+                        ProgressView()
+                            .controlSize(.large)
+                            .tint(.modernBlue)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if filteredNotes.isEmpty {
+                        emptyStateView
+                    } else {
+                        ScrollView {
+                            VStack(spacing: 12) {
+                                ForEach(filteredNotes, id: \.id) { note in
+                                    NavigationLink(destination: NoteDetailView(note: note)) {
+                                        ModernNoteCard(note: note)
+                                    }
+                                    .buttonStyle(PlainButtonStyle())
+                                    .contextMenu {
+                                        Button {
+                                            togglePin(note)
+                                        } label: {
+                                            Label(note.isPinned ? "Unpin" : "Pin", 
+                                                  systemImage: note.isPinned ? "pin.slash" : "pin")
+                                        }
+                                        
+                                        Button(role: .destructive) {
+                                            deleteNote(note)
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
+                                    }
+                                    .padding(.horizontal, 16)
                                 }
-                                
-                                Button {
-                                    togglePin(note)
-                                } label: {
-                                    Label(note.isPinned ? "Unpin" : "Pin", 
-                                          systemImage: note.isPinned ? "pin.slash" : "pin")
-                                }
-                                .tint(.orange)
                             }
+                            .padding(.vertical, 16)
                         }
-                        .onDelete(perform: deleteNotes)
                     }
                 }
             }
@@ -70,18 +86,28 @@ struct NotesListView: View {
                 #if os(iOS)
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
-                        showingNoteCreation = true
+                        withAnimation(DesignConstants.springAnimation) {
+                            showingNoteCreation = true
+                        }
                     }) {
-                        Image(systemName: "plus")
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title3)
+                            .foregroundColor(.modernYellow)
                     }
+                    .buttonStyle(ScaleButtonStyle())
                 }
                 #else
                 ToolbarItem(placement: .primaryAction) {
                     Button(action: {
-                        showingNoteCreation = true
+                        withAnimation(DesignConstants.springAnimation) {
+                            showingNoteCreation = true
+                        }
                     }) {
-                        Image(systemName: "plus")
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title3)
+                            .foregroundColor(.modernYellow)
                     }
+                    .buttonStyle(ScaleButtonStyle())
                 }
                 #endif
             }
@@ -99,26 +125,57 @@ struct NotesListView: View {
     }
     
     private var emptyStateView: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "note.text")
-                .font(.system(size: 60))
-                .foregroundColor(.secondary)
+        VStack(spacing: 32) {
+            Image(systemName: "note.text.badge.plus")
+                .font(.system(size: 70))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [.modernYellow, .modernYellow.opacity(0.6)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
             
-            Text("No Notes Yet")
-                .font(.title2)
-                .fontWeight(.medium)
-            
-            Text("Create your first note to get started")
-                .font(.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-            
-            Button("Create Note") {
-                showingNoteCreation = true
+            VStack(spacing: 12) {
+                Text("No Notes Yet")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
+                
+                Text("Create your first note to get started")
+                    .font(.body)
+                    .foregroundColor(.white.opacity(0.7))
+                    .multilineTextAlignment(.center)
             }
-            .buttonStyle(.borderedProminent)
+            
+            Button {
+                withAnimation(DesignConstants.springAnimation) {
+                    showingNoteCreation = true
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                    Text("Create Note")
+                        .fontWeight(.semibold)
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 14)
+                .background(
+                    LinearGradient(
+                        colors: [.modernYellow, .modernYellow.opacity(0.8)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .cornerRadius(14)
+                .shadow(color: .modernYellow.opacity(0.3), radius: 12, x: 0, y: 4)
+            }
+            .buttonStyle(ScaleButtonStyle())
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 40)
     }
     
     private func loadNotes() {

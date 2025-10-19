@@ -64,7 +64,7 @@ extension Color {
                      lroundf(b * 255))
     }
     
-    // MARK: - Predefined App Colors
+    // MARK: - Predefined App Colors (Legacy)
     
     static let appBlue = Color(hex: "#007AFF")
     static let appRed = Color(hex: "#FF3B30")
@@ -76,15 +76,27 @@ extension Color {
     static let appTeal = Color(hex: "#5AC8FA")
     static let appIndigo = Color(hex: "#5856D6")
     
+    // MARK: - Modern App Colors
+    
+    static let modernBlue = Color(hex: "#4A9EFF")
+    static let modernPurple = Color(hex: "#8B5CF6")
+    static let modernGreen = Color(hex: "#10B981")
+    static let modernOrange = Color(hex: "#FB923C")
+    static let modernRed = Color(hex: "#EF4444")
+    static let modernYellow = Color(hex: "#F59E0B")
+    static let modernTeal = Color(hex: "#14B8A6")
+    static let modernPink = Color(hex: "#EC4899")
+    static let modernIndigo = Color(hex: "#6366F1")
+    
     /// Predefined event colors for color picker
     static let eventColors: [Color] = [
-        .appBlue, .appRed, .appGreen, .appOrange, 
-        .appPurple, .appPink, .appYellow, .appTeal, .appIndigo
+        .modernBlue, .modernPurple, .modernGreen, .modernOrange, 
+        .modernRed, .modernYellow, .modernTeal, .modernPink, .modernIndigo
     ]
     
     static let eventColorHexes: [String] = [
-        "#007AFF", "#FF3B30", "#34C759", "#FF9500",
-        "#AF52DE", "#FF2D55", "#FFCC00", "#5AC8FA", "#5856D6"
+        "#4A9EFF", "#8B5CF6", "#10B981", "#FB923C",
+        "#EF4444", "#F59E0B", "#14B8A6", "#EC4899", "#6366F1"
     ]
 }
 
@@ -150,6 +162,25 @@ extension View {
         } else {
             self
         }
+    }
+    
+    /// Adds a subtle glow effect
+    func glowEffect(color: Color = .blue, radius: CGFloat = 8) -> some View {
+        self
+            .shadow(color: color.opacity(0.6), radius: radius, x: 0, y: 0)
+            .shadow(color: color.opacity(0.3), radius: radius * 1.5, x: 0, y: 0)
+    }
+    
+    /// Adds smooth fade-in animation
+    func fadeIn(duration: Double = 0.5, delay: Double = 0) -> some View {
+        self
+            .opacity(0)
+            .animation(.easeIn(duration: duration).delay(delay), value: true)
+            .onAppear {
+                withAnimation(.easeIn(duration: duration).delay(delay)) {
+                    // Trigger animation
+                }
+            }
     }
 }
 

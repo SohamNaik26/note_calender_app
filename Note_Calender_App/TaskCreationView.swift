@@ -35,39 +35,84 @@ struct TaskCreationView: View {
     
     var body: some View {
         NavigationView {
-            Form {
-                Section("Task Details") {
-                    TextField("Task Title", text: $title)
-                    
-                    Toggle("Set Due Date", isOn: $hasDueDate)
-                    
-                    if hasDueDate {
-                        DatePicker("Due Date", selection: $dueDate)
-                    }
-                }
+            ZStack {
+                // Modern gradient background
+                LinearGradient(
+                    gradient: Gradient(colors: [Color(hex: "#1a1a1a"), Color(hex: "#252525")]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
                 
-                Section("Priority") {
-                    Picker("Priority", selection: $priority) {
-                        ForEach(priorities, id: \.value) { priority in
-                            HStack {
-                                Circle()
-                                    .fill(priority.color)
-                                    .frame(width: 12, height: 12)
-                                Text(priority.name)
+                ScrollView {
+                    VStack(spacing: 32) {
+                        // Task Details Section
+                        ModernFormSection(title: "Task Details", icon: "checklist") {
+                            VStack(spacing: 20) {
+                                ModernTextField(title: "Task Title", text: $title, placeholder: "Enter task title...")
+                                
+                                ModernToggle(title: "Set Due Date", isOn: $hasDueDate, icon: "calendar")
+                                
+                                if hasDueDate {
+                                    ModernDatePicker(title: "Due Date", selection: $dueDate, icon: "calendar.badge.clock")
+                                }
                             }
-                            .tag(priority.value)
+                        }
+                        
+                        // Priority Section
+                        ModernFormSection(title: "Priority", icon: "flag.fill") {
+                            VStack(spacing: 16) {
+                                HStack(spacing: 12) {
+                                    ForEach(priorities, id: \.value) { priorityOption in
+                                        Button {
+                                            withAnimation(DesignConstants.springAnimation) {
+                                                priority = priorityOption.value
+                                            }
+                                        } label: {
+                                            HStack(spacing: 8) {
+                                                Circle()
+                                                    .fill(priorityOption.color)
+                                                    .frame(width: 12, height: 12)
+                                                Text(priorityOption.name)
+                                                    .fontWeight(.medium)
+                                            }
+                                            .foregroundColor(priority == priorityOption.value ? .white : .white.opacity(0.7))
+                                            .padding(.horizontal, 16)
+                                            .padding(.vertical, 12)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 12)
+                                                    .fill(priority == priorityOption.value ? 
+                                                          LinearGradient(colors: [priorityOption.color, priorityOption.color.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing) :
+                                                          LinearGradient(colors: [Color.white.opacity(0.1), Color.white.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                                    )
+                                                    .overlay(
+                                                        RoundedRectangle(cornerRadius: 12)
+                                                            .stroke(priority == priorityOption.value ? priorityOption.color.opacity(0.5) : Color.white.opacity(0.15), lineWidth: 1)
+                                                    )
+                                            )
+                                        }
+                                        .buttonStyle(ScaleButtonStyle())
+                                    }
+                                }
+                            }
+                        }
+                        
+                        // Category Section
+                        ModernFormSection(title: "Category", icon: "tag.fill") {
+                            VStack(spacing: 16) {
+                                ModernTextField(title: "Category (Optional)", text: $category, placeholder: "e.g., Work, Personal, Health...")
+                            }
+                        }
+                        
+                        // Notes Section
+                        ModernFormSection(title: "Notes", icon: "note.text") {
+                            VStack(spacing: 16) {
+                                ModernTextEditor(title: "Additional notes...", text: $notes, placeholder: "Add any additional details or context...")
+                            }
                         }
                     }
-                    .pickerStyle(.segmented)
-                }
-                
-                Section("Category") {
-                    TextField("Category (Optional)", text: $category)
-                }
-                
-                Section("Notes") {
-                    TextField("Additional notes...", text: $notes, axis: .vertical)
-                        .lineLimit(3...6)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 32)
                 }
             }
             .navigationTitle(taskToEdit == nil ? "New Task" : "Edit Task")

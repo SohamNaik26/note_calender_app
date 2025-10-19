@@ -18,44 +18,59 @@ struct MainTabView: View {
             // Calendar Tab
             CalendarView()
                 .tabItem {
-                    Image(systemName: "calendar")
-                    Text("Calendar")
+                    Label("Calendar", systemImage: selectedTab == 0 ? "calendar.circle.fill" : "calendar")
                 }
                 .tag(0)
             
             // Events Tab
             EventsListView()
                 .tabItem {
-                    Image(systemName: "calendar.badge.plus")
-                    Text("Events")
+                    Label("Events", systemImage: selectedTab == 1 ? "calendar.badge.plus" : "calendar.badge.plus")
                 }
                 .tag(1)
             
             // Notes Tab
             NotesListView()
                 .tabItem {
-                    Image(systemName: "note.text")
-                    Text("Notes")
+                    Label("Notes", systemImage: selectedTab == 2 ? "note.text" : "note.text")
                 }
                 .tag(2)
             
             // Tasks Tab
             TasksListView()
                 .tabItem {
-                    Image(systemName: "checkmark.circle")
-                    Text("Tasks")
+                    Label("Tasks", systemImage: selectedTab == 3 ? "checkmark.circle.fill" : "checkmark.circle")
                 }
                 .tag(3)
             
             // Settings Tab
             SettingsView()
                 .tabItem {
-                    Image(systemName: "gear")
-                    Text("Settings")
+                    Label("Settings", systemImage: selectedTab == 4 ? "gear.circle.fill" : "gear")
                 }
                 .tag(4)
         }
-        .accentColor(.blue)
+        .accentColor(.modernBlue)
+        .animation(.easeInOut(duration: 0.3), value: selectedTab)
+        .onAppear {
+            // Customize tab bar appearance
+            #if os(iOS)
+            let appearance = UITabBarAppearance()
+            appearance.configureWithOpaqueBackground()
+            appearance.backgroundColor = UIColor(Color(hex: "#1a1a1a"))
+            
+            // Selected item
+            appearance.stackedLayoutAppearance.selected.iconColor = UIColor(Color.modernBlue)
+            appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: UIColor(Color.modernBlue)]
+            
+            // Normal item
+            appearance.stackedLayoutAppearance.normal.iconColor = UIColor.systemGray
+            appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.systemGray]
+            
+            UITabBar.appearance().standardAppearance = appearance
+            UITabBar.appearance().scrollEdgeAppearance = appearance
+            #endif
+        }
     }
 }
 
