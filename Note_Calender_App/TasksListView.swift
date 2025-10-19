@@ -15,6 +15,9 @@ struct TasksListView: View {
     
     @State private var showingTaskCreation = false
     @State private var tasks: [TodoItem] = []
+    @State private var taskToEdit: TodoItem?
+    @State private var showingTaskEdit = false
+    @State private var isLoading = false
     
     var todayTasks: [TodoItem] {
         tasks.filter { task in
@@ -38,13 +41,37 @@ struct TasksListView: View {
     
     var body: some View {
         NavigationView {
-            List {
+            ZStack {
+                if isLoading {
+                    ProgressView()
+                }
+                
+                List {
                 // Today Section
                 if !todayTasks.isEmpty {
                     Section("Today") {
                         ForEach(todayTasks, id: \.id) { task in
                             TaskRowView(task: task) {
                                 toggleTaskCompletion(task)
+                            }
+                            .onTapGesture {
+                                taskToEdit = task
+                                showingTaskEdit = true
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    deleteTask(task)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                
+                                Button {
+                                    taskToEdit = task
+                                    showingTaskEdit = true
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .tint(.blue)
                             }
                         }
                         .onDelete { indexSet in
@@ -60,6 +87,25 @@ struct TasksListView: View {
                             TaskRowView(task: task) {
                                 toggleTaskCompletion(task)
                             }
+                            .onTapGesture {
+                                taskToEdit = task
+                                showingTaskEdit = true
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    deleteTask(task)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                
+                                Button {
+                                    taskToEdit = task
+                                    showingTaskEdit = true
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .tint(.blue)
+                            }
                         }
                         .onDelete { indexSet in
                             deleteTasks(indexSet, from: upcomingTasks)
@@ -74,6 +120,25 @@ struct TasksListView: View {
                             TaskRowView(task: task) {
                                 toggleTaskCompletion(task)
                             }
+                            .onTapGesture {
+                                taskToEdit = task
+                                showingTaskEdit = true
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    deleteTask(task)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                
+                                Button {
+                                    taskToEdit = task
+                                    showingTaskEdit = true
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .tint(.blue)
+                            }
                         }
                         .onDelete { indexSet in
                             deleteTasks(indexSet, from: completedTasks)
@@ -86,66 +151,110 @@ struct TasksListView: View {
                     Section {
                         emptyStateView
                     }
+                    .listRowBackground(Color.clear)
                 }
+            }
+            .opacity(isLoading ? 0.3 : 1.0)
+            
+            // Floating Add Task Button - Left Middle Section
+            VStack {
+                Spacer()
+                HStack {
+                    Button(action: {
+                        showingTaskCreation = true
+                    }) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.title2)
+                            Text("Add Task")
+                                .fontWeight(.medium)
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .background(Color.blue)
+                        .cornerRadius(25)
+                        .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
+                    }
+                    .buttonStyle(.plain)
+                    
+                    Spacer()
+                }
+                .padding(.leading, 20)
+                .padding(.bottom, 100)
+            }
             }
             .navigationTitle("Tasks")
-            .toolbar {
-                #if os(iOS)
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {
-                        showingTaskCreation = true
-                    }) {
-                        Image(systemName: "plus")
-                    }
-                }
-                #else
-                ToolbarItem(placement: .primaryAction) {
-                    Button(action: {
-                        showingTaskCreation = true
-                    }) {
-                        Image(systemName: "plus")
-                    }
-                }
-                #endif
-            }
             .sheet(isPresented: $showingTaskCreation) {
                 TaskCreationView()
+            }
+            .sheet(isPresented: $showingTaskEdit) {
+                if let task = taskToEdit {
+                    TaskCreationView(taskToEdit: task)
+                }
             }
         }
         .onAppear {
             loadTasks()
         }
+        .onChange(of: showingTaskCreation) { _, newValue in
+            if !newValue {
+                loadTasks()
+            }
+        }
+        .onChange(of: showingTaskEdit) { _, newValue in
+            if !newValue {
+                loadTasks()
+            }
+        }
         .refreshable {
             loadTasks()
         }
+        .errorAlert(errorItem: $coreDataManager.lastError)
     }
     
     private var emptyStateView: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "checkmark.circle")
-                .font(.system(size: 60))
-                .foregroundColor(.secondary)
+        VStack(spacing: 24) {
+            Image(systemName: "list.bullet.circle")
+                .font(.system(size: 80))
+                .foregroundColor(.blue)
             
-            Text("No Tasks Yet")
-                .font(.title2)
-                .fontWeight(.medium)
-            
-            Text("Create your first task to get started")
-                .font(.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-            
-            Button("Create Task") {
-                showingTaskCreation = true
+            VStack(spacing: 8) {
+                Text("No Tasks Yet")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                
+                Text("Create your first task to get started with organizing your day")
+                    .font(.body)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
             }
-            .buttonStyle(.borderedProminent)
+            
+            Button(action: {
+                showingTaskCreation = true
+            }) {
+                HStack {
+                    Image(systemName: "plus.circle.fill")
+                    Text("Add Task")
+                        .fontWeight(.medium)
+                }
+                .foregroundColor(.white)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(Color.blue)
+                .cornerRadius(10)
+            }
+            .buttonStyle(.plain)
         }
-        .frame(maxWidth: .infinity)
-        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 40)
     }
     
     private func loadTasks() {
+        isLoading = true
         tasks = coreDataManager.fetchAllTodoItems()
+        isLoading = false
     }
     
     private func toggleTaskCompletion(_ task: TodoItem) {
@@ -161,6 +270,13 @@ struct TasksListView: View {
                 let task = section[index]
                 coreDataManager.deleteObject(task)
             }
+            loadTasks()
+        }
+    }
+    
+    private func deleteTask(_ task: TodoItem) {
+        withAnimation {
+            coreDataManager.deleteObject(task)
             loadTasks()
         }
     }

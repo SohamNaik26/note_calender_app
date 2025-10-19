@@ -16,6 +16,7 @@ struct NotesListView: View {
     @State private var searchText = ""
     @State private var showingNoteCreation = false
     @State private var notes: [Note] = []
+    @State private var isLoading = false
     
     var filteredNotes: [Note] {
         if searchText.isEmpty {
@@ -33,13 +34,31 @@ struct NotesListView: View {
                     .padding(.horizontal)
                 
                 // Notes List
-                if filteredNotes.isEmpty {
+                if isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if filteredNotes.isEmpty {
                     emptyStateView
                 } else {
                     List {
                         ForEach(filteredNotes, id: \.id) { note in
                             NavigationLink(destination: NoteDetailView(note: note)) {
                                 NoteRowView(note: note)
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    deleteNote(note)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                
+                                Button {
+                                    togglePin(note)
+                                } label: {
+                                    Label(note.isPinned ? "Unpin" : "Pin", 
+                                          systemImage: note.isPinned ? "pin.slash" : "pin")
+                                }
+                                .tint(.orange)
                             }
                         }
                         .onDelete(perform: deleteNotes)
@@ -76,6 +95,7 @@ struct NotesListView: View {
         .refreshable {
             loadNotes()
         }
+        .errorAlert(errorItem: $coreDataManager.lastError)
     }
     
     private var emptyStateView: some View {
@@ -102,7 +122,9 @@ struct NotesListView: View {
     }
     
     private func loadNotes() {
+        isLoading = true
         notes = coreDataManager.fetchAllNotes()
+        isLoading = false
     }
     
     private func deleteNotes(offsets: IndexSet) {
@@ -111,6 +133,26 @@ struct NotesListView: View {
                 let note = filteredNotes[index]
                 coreDataManager.deleteObject(note)
             }
+            loadNotes()
+        }
+    }
+    
+    private func deleteNote(_ note: Note) {
+        withAnimation {
+            coreDataManager.deleteObject(note)
+            loadNotes()
+        }
+    }
+    
+    private func togglePin(_ note: Note) {
+        withAnimation {
+            coreDataManager.updateNote(
+                note,
+                title: note.title,
+                content: note.content ?? "",
+                isPinned: !note.isPinned,
+                tags: note.tags
+            )
             loadNotes()
         }
     }

@@ -21,30 +21,40 @@ struct DayView: View {
     @State private var tasks: [TodoItem] = []
     @State private var showingEventCreation = false
     @State private var showingTaskCreation = false
+    @State private var eventToEdit: CalendarEvent?
+    @State private var showingEventEdit = false
+    @State private var isLoading = false
     
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    // Date Header
-                    dateHeaderView
-                    
-                    // Events Section
-                    if !events.isEmpty {
-                        eventsSection
-                    }
-                    
-                    // Tasks Section
-                    if !tasks.isEmpty {
-                        tasksSection
-                    }
-                    
-                    // Empty State
-                    if events.isEmpty && tasks.isEmpty {
-                        emptyStateView
+            ZStack {
+                if isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 20) {
+                            // Date Header
+                            dateHeaderView
+                            
+                            // Events Section
+                            if !events.isEmpty {
+                                eventsSection
+                            }
+                            
+                            // Tasks Section
+                            if !tasks.isEmpty {
+                                tasksSection
+                            }
+                            
+                            // Empty State
+                            if events.isEmpty && tasks.isEmpty {
+                                emptyStateView
+                            }
+                        }
+                        .padding()
                     }
                 }
-                .padding()
             }
             .navigationTitle(calendarHelper.dateString(for: date))
             #if os(iOS)
@@ -99,10 +109,31 @@ struct DayView: View {
             .sheet(isPresented: $showingTaskCreation) {
                 TaskCreationView()
             }
+            .sheet(isPresented: $showingEventEdit) {
+                if let event = eventToEdit {
+                    EventCreationView(selectedDate: date, eventToEdit: event)
+                }
+            }
         }
         .onAppear {
             loadData()
         }
+        .onChange(of: showingEventEdit) { _, newValue in
+            if !newValue {
+                loadData()
+            }
+        }
+        .onChange(of: showingEventCreation) { _, newValue in
+            if !newValue {
+                loadData()
+            }
+        }
+        .onChange(of: showingTaskCreation) { _, newValue in
+            if !newValue {
+                loadData()
+            }
+        }
+        .errorAlert(errorItem: $coreDataManager.lastError)
     }
     
     private var dateHeaderView: some View {
@@ -125,6 +156,10 @@ struct DayView: View {
             
             ForEach(events, id: \.id) { event in
                 EventRowView(event: event)
+                    .onTapGesture {
+                        eventToEdit = event
+                        showingEventEdit = true
+                    }
             }
         }
     }
@@ -176,8 +211,12 @@ struct DayView: View {
     }
     
     private func loadData() {
-        events = coreDataManager.fetchCalendarEvents(for: date)
-        tasks = coreDataManager.fetchTodoItems(for: date)
+        isLoading = true
+        DispatchQueue.main.async {
+            events = coreDataManager.fetchCalendarEvents(for: date)
+            tasks = coreDataManager.fetchTodoItems(for: date)
+            isLoading = false
+        }
     }
 }
 
@@ -191,7 +230,7 @@ struct EventRowView: View {
         HStack(spacing: 12) {
             // Color indicator
             Rectangle()
-                .fill(Color(event.colorCode ?? "#007AFF"))
+                .fill(Color(hex: event.colorCode ?? "#007AFF"))
                 .frame(width: 4)
                 .cornerRadius(2)
             

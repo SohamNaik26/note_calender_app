@@ -12,7 +12,7 @@ struct SettingsView: View {
     @AppStorage("firstDayOfWeek") private var firstDayOfWeek = 1 // 1 = Sunday, 2 = Monday
     @AppStorage("defaultCalendarView") private var defaultCalendarView = 0 // 0 = Month, 1 = Week, 2 = Day
     @AppStorage("notificationsEnabled") private var notificationsEnabled = true
-    @AppStorage("darkModeEnabled") private var darkModeEnabled = false
+    @AppStorage("colorSchemePreference") private var colorSchemePreference = 0 // 0 = System, 1 = Light, 2 = Dark
     
     var body: some View {
         NavigationView {
@@ -40,7 +40,12 @@ struct SettingsView: View {
                 
                 // Appearance
                 Section("Appearance") {
-                    Toggle("Dark Mode", isOn: $darkModeEnabled)
+                    Picker("Theme", selection: $colorSchemePreference) {
+                        Text("System").tag(0)
+                        Text("Light").tag(1)
+                        Text("Dark").tag(2)
+                    }
+                    .pickerStyle(.menu)
                 }
                 
                 // Data Management

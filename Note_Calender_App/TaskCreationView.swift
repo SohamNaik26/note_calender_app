@@ -8,11 +8,13 @@
 import SwiftUI
 import CoreData
 
-/// View for creating new tasks
+/// View for creating and editing tasks
 struct TaskCreationView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
     @StateObject private var coreDataManager = CoreDataManager.shared
+    
+    let taskToEdit: TodoItem?
     
     @State private var title = ""
     @State private var dueDate = Date()
@@ -26,6 +28,10 @@ struct TaskCreationView: View {
         (value: Int16(2), name: "Medium", color: Color.orange),
         (value: Int16(3), name: "High", color: Color.red)
     ]
+    
+    init(taskToEdit: TodoItem? = nil) {
+        self.taskToEdit = taskToEdit
+    }
     
     var body: some View {
         NavigationView {
@@ -64,7 +70,7 @@ struct TaskCreationView: View {
                         .lineLimit(3...6)
                 }
             }
-            .navigationTitle("New Task")
+            .navigationTitle(taskToEdit == nil ? "New Task" : "Edit Task")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -98,16 +104,52 @@ struct TaskCreationView: View {
                 #endif
             }
         }
+        #if os(iOS)
+        .presentationDetents([.large, .medium])
+        .presentationDragIndicator(.visible)
+        #else
+        .frame(minWidth: 580, minHeight: 520)
+        #endif
+        .onAppear {
+            if let task = taskToEdit {
+                loadTaskData(task)
+            }
+        }
+        .errorAlert(errorItem: $coreDataManager.lastError)
+    }
+    
+    private func loadTaskData(_ task: TodoItem) {
+        title = task.title ?? ""
+        hasDueDate = task.dueDate != nil
+        if let date = task.dueDate {
+            dueDate = date
+        }
+        priority = task.priority
+        category = task.category ?? ""
+        notes = task.notes ?? ""
     }
     
     private func saveTask() {
-        _ = coreDataManager.createTodoItem(
-            title: title,
-            dueDate: hasDueDate ? dueDate : nil,
-            priority: priority,
-            category: category.isEmpty ? nil : category,
-            notes: notes.isEmpty ? nil : notes
-        )
+        if let task = taskToEdit {
+            // Update existing task
+            coreDataManager.updateTodoItem(
+                task,
+                title: title,
+                dueDate: hasDueDate ? dueDate : nil,
+                priority: priority,
+                category: category.isEmpty ? nil : category,
+                notes: notes.isEmpty ? nil : notes
+            )
+        } else {
+            // Create new task
+            _ = coreDataManager.createTodoItem(
+                title: title,
+                dueDate: hasDueDate ? dueDate : nil,
+                priority: priority,
+                category: category.isEmpty ? nil : category,
+                notes: notes.isEmpty ? nil : notes
+            )
+        }
         
         dismiss()
     }

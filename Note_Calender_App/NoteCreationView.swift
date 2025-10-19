@@ -8,23 +8,32 @@
 import SwiftUI
 import CoreData
 
-/// View for creating new notes
+/// View for creating and editing notes
 struct NoteCreationView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
     @StateObject private var coreDataManager = CoreDataManager.shared
+    
+    let noteToEdit: Note?
     
     @State private var title = ""
     @State private var content = ""
     @State private var associatedDate = Date()
     @State private var hasAssociatedDate = false
     @State private var tags = ""
+    @State private var isPinned = false
+    
+    init(noteToEdit: Note? = nil) {
+        self.noteToEdit = noteToEdit
+    }
     
     var body: some View {
         NavigationView {
             Form {
                 Section("Note Details") {
                     TextField("Note Title (Optional)", text: $title)
+                    
+                    Toggle("Pin Note", isOn: $isPinned)
                     
                     Toggle("Associate with Date", isOn: $hasAssociatedDate)
                     
@@ -42,7 +51,7 @@ struct NoteCreationView: View {
                     TextField("Tags (comma-separated)", text: $tags)
                 }
             }
-            .navigationTitle("New Note")
+            .navigationTitle(noteToEdit == nil ? "New Note" : "Edit Note")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -76,15 +85,52 @@ struct NoteCreationView: View {
                 #endif
             }
         }
+        #if os(iOS)
+        .presentationDetents([.large, .medium])
+        .presentationDragIndicator(.visible)
+        #else
+        .frame(minWidth: 600, minHeight: 540)
+        #endif
+        .onAppear {
+            if let note = noteToEdit {
+                loadNoteData(note)
+            }
+        }
+        .errorAlert(errorItem: $coreDataManager.lastError)
+    }
+    
+    private func loadNoteData(_ note: Note) {
+        title = note.title ?? ""
+        content = note.content ?? ""
+        hasAssociatedDate = note.associatedDate != nil
+        if let date = note.associatedDate {
+            associatedDate = date
+        }
+        tags = note.tags ?? ""
+        isPinned = note.isPinned
     }
     
     private func saveNote() {
-        _ = coreDataManager.createNote(
-            title: title.isEmpty ? nil : title,
-            content: content,
-            associatedDate: hasAssociatedDate ? associatedDate : nil,
-            tags: tags.isEmpty ? nil : tags
-        )
+        if let note = noteToEdit {
+            // Update existing note
+            coreDataManager.updateNote(
+                note,
+                title: title.isEmpty ? nil : title,
+                content: content,
+                associatedDate: hasAssociatedDate ? associatedDate : nil,
+                isPinned: isPinned,
+                tags: tags.isEmpty ? nil : tags
+            )
+        } else {
+            // Create new note
+            _ = coreDataManager.createNote(
+                title: title.isEmpty ? nil : title,
+                content: content,
+                associatedDate: hasAssociatedDate ? associatedDate : nil,
+                isPinned: isPinned,
+                tags: tags.isEmpty ? nil : tags
+            )
+        }
         
         dismiss()
     }

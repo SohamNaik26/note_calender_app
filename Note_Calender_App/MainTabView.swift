@@ -23,13 +23,21 @@ struct MainTabView: View {
                 }
                 .tag(0)
             
+            // Events Tab
+            EventsListView()
+                .tabItem {
+                    Image(systemName: "calendar.badge.plus")
+                    Text("Events")
+                }
+                .tag(1)
+            
             // Notes Tab
             NotesListView()
                 .tabItem {
                     Image(systemName: "note.text")
                     Text("Notes")
                 }
-                .tag(1)
+                .tag(2)
             
             // Tasks Tab
             TasksListView()
@@ -37,7 +45,7 @@ struct MainTabView: View {
                     Image(systemName: "checkmark.circle")
                     Text("Tasks")
                 }
-                .tag(2)
+                .tag(3)
             
             // Settings Tab
             SettingsView()
@@ -45,7 +53,7 @@ struct MainTabView: View {
                     Image(systemName: "gear")
                     Text("Settings")
                 }
-                .tag(3)
+                .tag(4)
         }
         .accentColor(.blue)
     }

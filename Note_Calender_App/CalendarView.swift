@@ -18,57 +18,92 @@ struct CalendarView: View {
     @State private var selectedDate: Date? = nil
     @State private var showingEventCreation = false
     @State private var showingDayView = false
+    @State private var showingTaskCreation = false
+    @State private var showingDateActionSheet = false
+    @State private var monthEvents: [CalendarEvent] = []
+    @State private var monthTodos: [TodoItem] = []
+    @State private var isLoading = false
     
     // Grid layout
     private let columns = Array(repeating: GridItem(.flexible()), count: 7)
     private let weekdayHeaders = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     
     var body: some View {
-        NavigationView {
-            VStack(spacing: 0) {
-                // Month/Year Header with Navigation
-                monthHeaderView
-                
-                // Weekday Headers
-                weekdayHeaderView
-                
-                // Calendar Grid
+        platformWrappedContent
+            .onAppear { loadMonthData() }
+            .onChange(of: currentDate) { _, _ in loadMonthData() }
+    }
+
+    // Wrap content per-platform and return a concrete instance we can modify
+    private var platformWrappedContent: some View {
+        #if os(iOS)
+        NavigationView { content }
+        #else
+        content
+        #endif
+    }
+
+    // MARK: - Shared Content
+    private var content: some View {
+        VStack(spacing: 0) {
+            // Month/Year Header with Navigation
+            monthHeaderView
+            
+            // Weekday Headers
+            weekdayHeaderView
+            
+            // Calendar Grid
+            if isLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: 300)
+            } else {
                 calendarGridView
-                
-                Spacer()
             }
-            .navigationTitle("Calendar")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                #if os(iOS)
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {
-                        showingEventCreation = true
-                    }) {
-                        Image(systemName: "plus")
-                    }
-                }
-                #else
-                ToolbarItem(placement: .primaryAction) {
-                    Button(action: {
-                        showingEventCreation = true
-                    }) {
-                        Image(systemName: "plus")
-                    }
-                }
-                #endif
-            }
-            .sheet(isPresented: $showingEventCreation) {
-                EventCreationView(selectedDate: selectedDate ?? currentDate)
-            }
-            .sheet(isPresented: $showingDayView) {
-                if let selectedDate = selectedDate {
-                    DayView(date: selectedDate)
-                }
-            }
+            
+            Spacer()
         }
+        #if os(iOS)
+        .navigationTitle("Calendar")
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            #if os(iOS)
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(action: { showingEventCreation = true }) { Image(systemName: "plus") }
+            }
+            #else
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: { showingEventCreation = true }) { Image(systemName: "plus") }
+            }
+            #endif
+        }
+        .sheet(isPresented: $showingEventCreation) {
+            EventCreationView(selectedDate: selectedDate ?? currentDate)
+        }
+        .sheet(isPresented: $showingTaskCreation) {
+            TaskCreationView()
+        }
+        .sheet(isPresented: $showingDayView) {
+            if let selectedDate = selectedDate { DayView(date: selectedDate) }
+        }
+        .confirmationDialog("Select Action", isPresented: $showingDateActionSheet, presenting: selectedDate) { date in
+            Button("Add Event") {
+                showingEventCreation = true
+            }
+            
+            Button("Add Task") {
+                showingTaskCreation = true
+            }
+            
+            Button("Select") {
+                showingDayView = true
+            }
+            
+            Button("Done", role: .cancel) { }
+        } message: { date in
+            Text(calendarHelper.dateString(for: date))
+        }
+        .errorAlert(errorItem: $coreDataManager.lastError)
     }
     
     // MARK: - Month Header View
@@ -90,6 +125,8 @@ struct CalendarView: View {
             Text(calendarHelper.monthYearString(for: currentDate))
                 .font(.title2)
                 .fontWeight(.semibold)
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
             
             Spacer()
             
@@ -105,6 +142,7 @@ struct CalendarView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
+        .background(.thinMaterial)
     }
     
     // MARK: - Weekday Header View
@@ -116,17 +154,18 @@ struct CalendarView: View {
                     .font(.caption)
                     .fontWeight(.medium)
                     .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .center)
             }
         }
         .padding(.horizontal)
-        .padding(.bottom, 8)
+        .padding(.vertical, 8)
+        .background(.thinMaterial)
     }
     
     // MARK: - Calendar Grid View
     
     private var calendarGridView: some View {
-        LazyVGrid(columns: columns, spacing: 1) {
+        LazyVGrid(columns: columns, spacing: 8) {
             ForEach(0..<42, id: \.self) { index in
                 calendarDayView(for: index)
             }
@@ -143,8 +182,8 @@ struct CalendarView: View {
         let numberOfDays = calendarHelper.numberOfDaysInMonth(for: currentDate)
         
         if let date = calendarHelper.dateForGridPosition(index, firstDayWeekday: firstDayWeekday, in: currentDate) {
-            let events = coreDataManager.fetchCalendarEvents(for: date)
-            let todos = coreDataManager.fetchTodoItems(for: date)
+            let events = eventsForDate(date)
+            let todos = todosForDate(date)
             let isToday = calendarHelper.isToday(date)
             let isSelected = selectedDate != nil && calendarHelper.isSameDay(date, selectedDate!)
             
@@ -157,7 +196,7 @@ struct CalendarView: View {
                 isCurrentMonth: dayOfMonth >= 1 && dayOfMonth <= numberOfDays
             ) {
                 selectedDate = date
-                showingDayView = true
+                showingDateActionSheet = true
             }
         } else {
             // Empty cell for dates outside the current month
@@ -166,6 +205,54 @@ struct CalendarView: View {
                 .frame(height: 60)
         }
     }
+    
+    // MARK: - Helper Methods
+    
+    private func loadMonthData() {
+        isLoading = true
+        
+        // Get start and end of current month
+        let calendar = Calendar.current
+        guard let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: currentDate)),
+              let endOfMonth = calendar.date(byAdding: DateComponents(month: 1, day: -1), to: startOfMonth) else {
+            isLoading = false
+            return
+        }
+        
+        // Extend range to include visible days from adjacent months
+        let firstDayWeekday = calendarHelper.firstDayOfMonthWeekday(for: currentDate)
+        let daysInMonth = calendarHelper.numberOfDaysInMonth(for: currentDate)
+        let totalCells = 42
+        
+        // Calculate actual range needed for the calendar grid
+        let daysBefore = firstDayWeekday - 1
+        let daysAfter = totalCells - daysBefore - daysInMonth
+        
+        let rangeStart = calendar.date(byAdding: .day, value: -daysBefore, to: startOfMonth) ?? startOfMonth
+        let rangeEnd = calendar.date(byAdding: .day, value: daysAfter, to: endOfMonth) ?? endOfMonth
+        
+        // Batch fetch all events and todos for the visible range
+        monthEvents = coreDataManager.fetchCalendarEvents(from: rangeStart, to: rangeEnd)
+        monthTodos = coreDataManager.fetchTodoItems(from: rangeStart, to: rangeEnd)
+        isLoading = false
+    }
+    
+    private func eventsForDate(_ date: Date) -> [CalendarEvent] {
+        let calendar = Calendar.current
+        return monthEvents.filter { event in
+            guard let eventDate = event.startDate else { return false }
+            return calendar.isDate(eventDate, inSameDayAs: date)
+        }
+    }
+    
+    private func todosForDate(_ date: Date) -> [TodoItem] {
+        let calendar = Calendar.current
+        return monthTodos.filter { todo in
+            guard let dueDate = todo.dueDate else { return false }
+            return calendar.isDate(dueDate, inSameDayAs: date)
+        }
+    }
+    
 }
 
 // MARK: - Calendar Day Cell
@@ -191,7 +278,7 @@ struct CalendarDayCell: View {
                 // Event indicators (circles)
                 ForEach(Array(events.prefix(3).enumerated()), id: \.offset) { index, event in
                     Circle()
-                        .fill(Color(event.colorCode ?? "#007AFF"))
+                        .fill(Color(hex: event.colorCode ?? "#007AFF"))
                         .frame(width: 6, height: 6)
                 }
                 
@@ -210,7 +297,7 @@ struct CalendarDayCell: View {
                 }
             }
         }
-        .frame(height: 60)
+        .frame(height: 68)
         .frame(maxWidth: .infinity)
         .background(backgroundView)
         .cornerRadius(8)

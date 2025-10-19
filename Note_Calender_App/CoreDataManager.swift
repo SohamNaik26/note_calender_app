@@ -23,6 +23,8 @@ class CoreDataManager: ObservableObject {
         return persistenceController.container.viewContext
     }
     
+    @Published var lastError: ErrorAlertItem?
+    
     private init() {}
     
     // MARK: - Core Data Operations
@@ -32,9 +34,11 @@ class CoreDataManager: ObservableObject {
         if viewContext.hasChanges {
             do {
                 try viewContext.save()
+                objectWillChange.send()
             } catch {
-                print("Error saving context: \(error.localizedDescription)")
-                // In production, you might want to show an alert to the user
+                let appError = AppError.saveFailure(error.localizedDescription)
+                lastError = ErrorAlertItem(error: appError)
+                print("❌ Error saving context: \(error.localizedDescription)")
             }
         }
     }
@@ -42,6 +46,13 @@ class CoreDataManager: ObservableObject {
     /// Deletes an object from Core Data
     /// - Parameter object: The NSManagedObject to delete
     func deleteObject(_ object: NSManagedObject) {
+        // Cancel notifications before deleting
+        if let event = object as? CalendarEvent, let eventId = event.id {
+            NotificationManager.shared.cancelNotification(for: eventId)
+        } else if let todo = object as? TodoItem, let todoId = todo.id {
+            NotificationManager.shared.cancelTodoNotification(for: todoId)
+        }
+        
         viewContext.delete(object)
         saveContext()
     }
@@ -90,6 +101,10 @@ class CoreDataManager: ObservableObject {
         event.recurrenceEndDate = recurrenceEndDate
         
         saveContext()
+        
+        // Schedule notification for the event
+        NotificationManager.shared.scheduleNotification(for: event, minutesBefore: 15)
+        
         return event
     }
     
@@ -98,11 +113,14 @@ class CoreDataManager: ObservableObject {
     func fetchAllCalendarEvents() -> [CalendarEvent] {
         let request: NSFetchRequest<CalendarEvent> = CalendarEvent.fetchRequest()
         request.sortDescriptors = [NSSortDescriptor(keyPath: \CalendarEvent.startDate, ascending: true)]
+        request.fetchBatchSize = 20
         
         do {
             return try viewContext.fetch(request)
         } catch {
-            print("Error fetching calendar events: \(error.localizedDescription)")
+            let appError = AppError.fetchFailure("calendar events - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error fetching calendar events: \(error.localizedDescription)")
             return []
         }
     }
@@ -116,11 +134,14 @@ class CoreDataManager: ObservableObject {
         let request: NSFetchRequest<CalendarEvent> = CalendarEvent.fetchRequest()
         request.predicate = NSPredicate(format: "startDate >= %@ AND startDate <= %@", startDate as NSDate, endDate as NSDate)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \CalendarEvent.startDate, ascending: true)]
+        request.fetchBatchSize = 20
         
         do {
             return try viewContext.fetch(request)
         } catch {
-            print("Error fetching calendar events for date range: \(error.localizedDescription)")
+            let appError = AppError.fetchFailure("calendar events for date range - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error fetching calendar events for date range: \(error.localizedDescription)")
             return []
         }
     }
@@ -208,11 +229,14 @@ class CoreDataManager: ObservableObject {
             NSSortDescriptor(keyPath: \Note.isPinned, ascending: false),
             NSSortDescriptor(keyPath: \Note.modifiedDate, ascending: false)
         ]
+        request.fetchBatchSize = 20
         
         do {
             return try viewContext.fetch(request)
         } catch {
-            print("Error fetching notes: \(error.localizedDescription)")
+            let appError = AppError.fetchFailure("notes - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error fetching notes: \(error.localizedDescription)")
             return []
         }
     }
@@ -278,6 +302,12 @@ class CoreDataManager: ObservableObject {
         todo.createdDate = Date()
         
         saveContext()
+        
+        // Schedule notification for the todo if it has a due date
+        if dueDate != nil {
+            NotificationManager.shared.scheduleNotification(for: todo, minutesBefore: 30)
+        }
+        
         return todo
     }
     
@@ -290,11 +320,14 @@ class CoreDataManager: ObservableObject {
             NSSortDescriptor(keyPath: \TodoItem.priority, ascending: false),
             NSSortDescriptor(keyPath: \TodoItem.dueDate, ascending: true)
         ]
+        request.fetchBatchSize = 20
         
         do {
             return try viewContext.fetch(request)
         } catch {
-            print("Error fetching todo items: \(error.localizedDescription)")
+            let appError = AppError.fetchFailure("todo items - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error fetching todo items: \(error.localizedDescription)")
             return []
         }
     }
@@ -313,11 +346,39 @@ class CoreDataManager: ObservableObject {
             NSSortDescriptor(keyPath: \TodoItem.priority, ascending: false),
             NSSortDescriptor(keyPath: \TodoItem.createdDate, ascending: true)
         ]
+        request.fetchBatchSize = 20
         
         do {
             return try viewContext.fetch(request)
         } catch {
-            print("Error fetching todo items for date: \(error.localizedDescription)")
+            let appError = AppError.fetchFailure("todo items for date - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error fetching todo items for date: \(error.localizedDescription)")
+            return []
+        }
+    }
+    
+    /// Fetches todo items for a specific date range
+    /// - Parameters:
+    ///   - startDate: Start of date range
+    ///   - endDate: End of date range
+    /// - Returns: Array of TodoItem objects within the date range
+    func fetchTodoItems(from startDate: Date, to endDate: Date) -> [TodoItem] {
+        let request: NSFetchRequest<TodoItem> = TodoItem.fetchRequest()
+        request.predicate = NSPredicate(format: "dueDate >= %@ AND dueDate <= %@", startDate as NSDate, endDate as NSDate)
+        request.sortDescriptors = [
+            NSSortDescriptor(keyPath: \TodoItem.isCompleted, ascending: true),
+            NSSortDescriptor(keyPath: \TodoItem.priority, ascending: false),
+            NSSortDescriptor(keyPath: \TodoItem.dueDate, ascending: true)
+        ]
+        request.fetchBatchSize = 20
+        
+        do {
+            return try viewContext.fetch(request)
+        } catch {
+            let appError = AppError.fetchFailure("todo items for date range - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error fetching todo items for date range: \(error.localizedDescription)")
             return []
         }
     }
@@ -382,11 +443,14 @@ class CoreDataManager: ObservableObject {
         let request: NSFetchRequest<CalendarEvent> = CalendarEvent.fetchRequest()
         request.predicate = NSPredicate(format: "title CONTAINS[cd] %@ OR location CONTAINS[cd] %@ OR notes CONTAINS[cd] %@", query, query, query)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \CalendarEvent.startDate, ascending: true)]
+        request.fetchBatchSize = 20
         
         do {
             return try viewContext.fetch(request)
         } catch {
-            print("Error searching calendar events: \(error.localizedDescription)")
+            let appError = AppError.fetchFailure("search calendar events - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error searching calendar events: \(error.localizedDescription)")
             return []
         }
     }
@@ -398,11 +462,14 @@ class CoreDataManager: ObservableObject {
         let request: NSFetchRequest<Note> = Note.fetchRequest()
         request.predicate = NSPredicate(format: "title CONTAINS[cd] %@ OR content CONTAINS[cd] %@", query, query)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \Note.modifiedDate, ascending: false)]
+        request.fetchBatchSize = 20
         
         do {
             return try viewContext.fetch(request)
         } catch {
-            print("Error searching notes: \(error.localizedDescription)")
+            let appError = AppError.fetchFailure("search notes - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error searching notes: \(error.localizedDescription)")
             return []
         }
     }
@@ -414,11 +481,14 @@ class CoreDataManager: ObservableObject {
         let request: NSFetchRequest<TodoItem> = TodoItem.fetchRequest()
         request.predicate = NSPredicate(format: "title CONTAINS[cd] %@ OR notes CONTAINS[cd] %@", query, query)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \TodoItem.createdDate, ascending: false)]
+        request.fetchBatchSize = 20
         
         do {
             return try viewContext.fetch(request)
         } catch {
-            print("Error searching todo items: \(error.localizedDescription)")
+            let appError = AppError.fetchFailure("search todo items - \(error.localizedDescription)")
+            lastError = ErrorAlertItem(error: appError)
+            print("❌ Error searching todo items: \(error.localizedDescription)")
             return []
         }
     }
